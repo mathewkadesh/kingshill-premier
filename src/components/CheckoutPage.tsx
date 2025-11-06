@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { format, addDays, setHours, setMinutes, isAfter, isBefore, startOfDay } from 'date-fns'
-import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle } from '@phosphor-icons/react'
+import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -14,7 +14,7 @@ import { useCart } from '@/hooks/use-cart'
 import { useAuth } from '@/hooks/use-auth'
 import { useKV } from '@github/spark/hooks'
 import { formatCurrency, generateOrderNumber, generateId, hasAgeRestrictedItems } from '@/lib/cart-utils'
-import { Order } from '@/lib/types'
+import { Order, Product } from '@/lib/types'
 import { toast } from 'sonner'
 
 interface CheckoutPageProps {
@@ -31,9 +31,10 @@ const TIME_SLOTS = [
 const MAX_ORDERS_PER_SLOT = 10
 
 export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
-  const { cart, items, clearCart } = useCart()
+  const { cart, items, clearCart, addItem } = useCart()
   const { user, isAuthenticated } = useAuth()
   const [orders, setOrders] = useKV<Order[]>('orders', [])
+  const [allProducts] = useKV<Product[]>('products', [])
 
   const [step, setStep] = useState<'collection' | 'payment' | 'confirmation'>('collection')
   const [collectionType, setCollectionType] = useState<'today' | 'future'>('today')
@@ -56,6 +57,20 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   })
 
   const requiresIdCheck = hasAgeRestrictedItems(items)
+
+  const suggestedProducts = useMemo(() => {
+    const cartProductIds = new Set(items.map(item => item.product.id))
+    const cartCategories = new Set(items.map(item => item.product.category))
+    
+    const available = (allProducts || []).filter(p => 
+      p.isActive && 
+      p.stock > 0 && 
+      !cartProductIds.has(p.id) &&
+      (cartCategories.has(p.category) || p.category === 'drinks' || p.category === 'groceries')
+    )
+    
+    return available.sort(() => 0.5 - Math.random()).slice(0, 4)
+  }, [items, allProducts])
 
   useEffect(() => {
     calculateSlotCounts()
@@ -225,6 +240,9 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                 <span>Total Paid</span>
                 <span className="text-primary">{formatCurrency(completedOrder.total)}</span>
               </div>
+              <p className="text-xs text-muted-foreground">
+                VAT included in prices
+              </p>
             </div>
 
             <div className="bg-muted/50 p-4 rounded-lg text-sm space-y-2">
@@ -364,6 +382,55 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
             {step === 'payment' && (
               <>
+                {suggestedProducts.length > 0 && (
+                  <Card className="border-primary/20 bg-primary/5">
+                    <CardHeader>
+                      <CardTitle className="text-lg">People usually add these</CardTitle>
+                      <CardDescription>
+                        Popular items that go great with your order
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 gap-3">
+                        {suggestedProducts.map((product) => (
+                          <div key={product.id} className="bg-card rounded-lg border p-3 space-y-2">
+                            <div className="aspect-square bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                              {product.imageUrl ? (
+                                <img 
+                                  src={product.imageUrl} 
+                                  alt={product.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-3xl">🛒</span>
+                              )}
+                            </div>
+                            <div>
+                              <h4 className="font-medium text-sm leading-tight mb-1 line-clamp-2">
+                                {product.name}
+                              </h4>
+                              <p className="text-sm font-bold text-primary">
+                                {formatCurrency(product.price)}
+                              </p>
+                            </div>
+                            <Button 
+                              size="sm" 
+                              className="w-full"
+                              onClick={() => {
+                                addItem(product, 1)
+                                toast.success(`Added ${product.name} to basket`)
+                              }}
+                            >
+                              <Plus size={16} className="mr-1" />
+                              Add
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -522,21 +589,13 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   ))}
                 </div>
                 <Separator />
-                <div className="space-y-1 text-sm">
-                  <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span>{formatCurrency(cart.subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>VAT (20%)</span>
-                    <span>{formatCurrency(cart.vat)}</span>
-                  </div>
-                </div>
-                <Separator />
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total</span>
                   <span className="text-primary">{formatCurrency(cart.total)}</span>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  VAT included in prices
+                </p>
 
                 {selectedTime && (
                   <>

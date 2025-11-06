@@ -1,19 +1,14 @@
 import { Cart, CartItem } from './types'
 
-export const VAT_RATE = 0.2
-
 export function calculateCartTotals(items: CartItem[]): Cart {
-  const subtotal = items.reduce((sum, item) => {
+  const total = items.reduce((sum, item) => {
     return sum + (item.product.price * item.quantity)
   }, 0)
   
-  const vat = subtotal * VAT_RATE
-  const total = subtotal + vat
-  
   return {
     items,
-    subtotal: roundTo2Decimals(subtotal),
-    vat: roundTo2Decimals(vat),
+    subtotal: roundTo2Decimals(total),
+    vat: 0,
     total: roundTo2Decimals(total)
   }
 }

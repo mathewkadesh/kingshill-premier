@@ -112,3 +112,19 @@ export interface ProductStats {
   }>
   lowStockProducts: Product[]
 }
+
+export type SeasonalTheme = 
+  | 'default' 
+  | 'christmas' 
+  | 'halloween' 
+  | 'valentine' 
+  | 'easter' 
+  | 'summer'
+
+export interface ThemeColors {
+  primary: string
+  secondary: string
+  accent: string
+  background: string
+  foreground: string
+}

@@ -123,19 +123,13 @@ export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
 
             <div className="space-y-4 pt-4 border-t">
               <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-medium">{formatCurrency(cart.subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">VAT (20%)</span>
-                  <span className="font-medium">{formatCurrency(cart.vat)}</span>
-                </div>
-                <Separator />
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total</span>
                   <span className="text-primary">{formatCurrency(cart.total)}</span>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  VAT included in prices
+                </p>
               </div>
 
               <Button 

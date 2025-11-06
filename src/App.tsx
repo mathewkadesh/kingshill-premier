@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { CartProvider } from '@/hooks/use-cart'
 import { AuthProvider } from '@/hooks/use-auth'
 import { useInitData } from '@/hooks/use-init-data'
+import { useKV } from '@github/spark/hooks'
 import { Header } from '@/components/Header'
 import { CartSheet } from '@/components/CartSheet'
 import { AuthDialog } from '@/components/AuthDialog'
@@ -14,19 +15,29 @@ import { AdminDashboard } from '@/components/admin/AdminDashboard'
 import { AdminOrders } from '@/components/admin/AdminOrders'
 import { AdminProducts } from '@/components/admin/AdminProducts'
 import { AdminStock } from '@/components/admin/AdminStock'
+import { AdminTheme } from '@/components/admin/AdminTheme'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
+import { SeasonalTheme } from '@/lib/types'
+import { applyTheme } from '@/lib/themes'
 
 type Page = 'shop' | 'checkout' | 'orders' | 'admin'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'theme'
 
 function App() {
   useInitData()
+  const [activeTheme] = useKV<SeasonalTheme>('active-theme', 'default')
   
   const [currentPage, setCurrentPage] = useState<Page>('shop')
   const [adminSection, setAdminSection] = useState<AdminSection>('dashboard')
   const [cartSheetOpen, setCartSheetOpen] = useState(false)
   const [authDialogOpen, setAuthDialogOpen] = useState(false)
+
+  useEffect(() => {
+    if (activeTheme) {
+      applyTheme(activeTheme)
+    }
+  }, [activeTheme])
 
   const handleCheckout = () => {
     setCurrentPage('checkout')
@@ -46,6 +57,8 @@ function App() {
         return <AdminProducts />
       case 'stock':
         return <AdminStock />
+      case 'theme':
+        return <AdminTheme />
       default:
         return <AdminDashboard />
     }

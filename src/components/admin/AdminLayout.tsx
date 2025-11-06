@@ -5,7 +5,8 @@ import {
   ShoppingCart, 
   Cube, 
   List,
-  X
+  X,
+  Palette
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -24,6 +25,7 @@ const MENU_ITEMS = [
   { id: 'orders', label: 'Orders', icon: ShoppingCart },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'stock', label: 'Stock Management', icon: Cube },
+  { id: 'theme', label: 'Theme Settings', icon: Palette },
 ]
 
 export function AdminLayout({ children, activeSection, onSectionChange, onExitAdmin }: AdminLayoutProps) {
