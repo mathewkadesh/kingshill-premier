@@ -122,6 +122,8 @@ export type SeasonalTheme =
   | 'valentine' 
   | 'easter' 
   | 'summer'
+  | 'spring'
+  | 'blackfriday'
 
 export interface ThemeColors {
   primary: string

@@ -101,6 +101,40 @@ export const SEASONAL_THEMES: Record<SeasonalTheme, EnhancedTheme> = {
       backgroundPattern: 'waves',
       imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop'
     }
+  },
+  spring: {
+    name: 'Spring',
+    description: 'Fresh blooms and new beginnings',
+    colors: {
+      primary: 'oklch(0.60 0.18 145)',
+      secondary: 'oklch(0.90 0.08 120)',
+      accent: 'oklch(0.75 0.15 340)',
+      background: 'oklch(0.98 0.01 120)',
+      foreground: 'oklch(0.25 0.02 145)'
+    },
+    visuals: {
+      emoji: '🌸',
+      backgroundEmojis: ['🌸', '🌺', '🌻', '🌷', '🌼', '🦋', '🐝', '☘️', '🌿', '💐'],
+      backgroundPattern: 'petals',
+      imageUrl: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400&h=300&fit=crop'
+    }
+  },
+  blackfriday: {
+    name: 'Black Friday',
+    description: 'Bold deals and dramatic savings',
+    colors: {
+      primary: 'oklch(0.25 0.01 270)',
+      secondary: 'oklch(0.65 0.25 25)',
+      accent: 'oklch(0.75 0.20 85)',
+      background: 'oklch(0.15 0.01 270)',
+      foreground: 'oklch(0.98 0.005 60)'
+    },
+    visuals: {
+      emoji: '🏷️',
+      backgroundEmojis: ['🏷️', '💰', '💸', '🔥', '⚡', '💳', '🛍️', '📢'],
+      backgroundPattern: 'lightning',
+      imageUrl: 'https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?w=400&h=300&fit=crop'
+    }
   }
 }
 

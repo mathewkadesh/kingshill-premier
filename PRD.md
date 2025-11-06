@@ -220,3 +220,58 @@ Animations should feel refined and purposeful, enhancing the premium feel throug
   - Promotional banners stack vertically on mobile
   - Navigation icons remain accessible, account button hidden on smallest screens
   - Forms: Single column with full-width inputs
+
+## Seasonal Themes
+
+The application features a comprehensive seasonal theme system that transforms the entire customer-facing storefront and admin interface with holiday-appropriate colors, emojis, and visual elements. Admins can activate themes from the Theme Management section.
+
+### Available Themes
+
+1. **Default** - Clean and professional design with green accents (🛒)
+   - Primary: Green, Background: Light neutral
+   - Elements: Shopping cart, vegetables, bread, juice emojis
+
+2. **Christmas** - Festive red and green with winter decorations (🎄)
+   - Primary: Rich red, Secondary: Forest green, Background: Soft cream
+   - Elements: Christmas trees, Santa, gifts, snowmen, snowflakes, bells, stars, reindeer
+   - Image: Holiday decorations
+
+3. **Halloween** - Spooky orange and purple with dark aesthetic (🎃)
+   - Primary: Bright orange, Secondary: Deep purple, Background: Dark purple-black
+   - Elements: Pumpkins, ghosts, bats, spiders, webs, skulls, moon, witch
+   - Image: Halloween decorations
+
+4. **Valentine's Day** - Romantic pink and red love theme (💝)
+   - Primary: Deep red, Secondary: Soft pink, Background: Light pink-white
+   - Elements: Hearts (multiple styles), roses, flowers, bows, kiss marks
+   - Image: Valentine's decorations
+
+5. **Easter** - Pastel spring colors with nature elements (🐰)
+   - Primary: Soft green, Secondary: Light yellow, Accent: Lavender
+   - Elements: Bunnies, eggs, chicks, tulips, flowers, butterflies, bees
+   - Image: Spring flowers
+
+6. **Summer** - Bright and sunny beach vibes (☀️)
+   - Primary: Golden yellow, Secondary: Ocean blue, Accent: Warm orange
+   - Elements: Sun, waves, beach, watermelon, ice cream, palm trees, sunglasses, surfing
+   - Image: Beach scene
+
+7. **Spring** - Fresh blooms and new beginnings (🌸)
+   - Primary: Medium green, Secondary: Pale yellow-green, Accent: Pink
+   - Elements: Cherry blossoms, flowers (various), butterflies, bees, shamrocks, leaves, bouquets
+   - Image: Spring garden
+
+8. **Black Friday** - Bold deals and dramatic savings (🏷️)
+   - Primary: Deep black, Secondary: Hot red, Accent: Gold yellow
+   - Background: Dark black, Foreground: White
+   - Elements: Price tags, money, fire, lightning, credit cards, shopping bags, megaphone
+   - Image: Sales/shopping
+
+### Theme Features
+
+- **Dynamic Color System**: Each theme overrides the CSS custom properties for primary, secondary, accent, background, and foreground colors
+- **Background Animations**: Floating emoji decorations appear subtly in the background with smooth animations
+- **Customization**: Admins can override any theme's default colors with custom OKLCH values
+- **Live Preview**: Preview themes before applying them store-wide
+- **Persistent**: Theme selections and customizations are saved using the KV store
+- **Real-time Updates**: Theme changes immediately apply to both admin and customer views
