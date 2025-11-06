@@ -55,7 +55,7 @@ export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
           </div>
         ) : (
           <>
-            <div className="space-y-4 pt-4">
+            <div className="space-y-4 pt-4 flex-shrink-0">
               <div className="space-y-3 bg-primary/5 border border-primary/20 p-4 rounded-lg">
                 <div className="flex justify-between text-xl font-bold">
                   <span>Total</span>
@@ -75,77 +75,79 @@ export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
               </Button>
             </div>
 
-            <Separator className="my-4" />
+            <Separator className="my-4 flex-shrink-0" />
 
-            <ScrollArea className="flex-1 -mx-6 px-6">
-              <div className="space-y-4 py-2">
-                {items.map((item) => (
-                  <div key={item.product.id} className="flex gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
-                    <div className="w-24 h-24 bg-gradient-to-br from-muted to-muted/50 rounded-lg flex-shrink-0 overflow-hidden">
-                      {item.product.imageUrl ? (
-                        <img 
-                          src={item.product.imageUrl} 
-                          alt={item.product.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-3xl opacity-40">
-                          🛒
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm leading-snug mb-2">
-                        {item.product.name}
-                      </h4>
-                      <p className="text-base font-bold text-foreground mb-3">
-                        {formatCurrency(item.product.price)}
-                      </p>
+            <div className="flex-1 overflow-hidden -mx-6">
+              <ScrollArea className="h-full px-6">
+                <div className="space-y-4 py-2">
+                  {items.map((item) => (
+                    <div key={item.product.id} className="flex gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                      <div className="w-24 h-24 bg-gradient-to-br from-muted to-muted/50 rounded-lg flex-shrink-0 overflow-hidden">
+                        {item.product.imageUrl ? (
+                          <img 
+                            src={item.product.imageUrl} 
+                            alt={item.product.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-3xl opacity-40">
+                            🛒
+                          </div>
+                        )}
+                      </div>
                       
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-2 border rounded-lg p-1">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm leading-snug mb-2">
+                          {item.product.name}
+                        </h4>
+                        <p className="text-base font-bold text-foreground mb-3">
+                          {formatCurrency(item.product.price)}
+                        </p>
+                        
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 border rounded-lg p-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                            >
+                              <Minus size={16} weight="bold" />
+                            </Button>
+                            <span className="text-sm font-semibold w-8 text-center">
+                              {item.quantity}
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                              disabled={item.quantity >= item.product.stock}
+                            >
+                              <Plus size={16} weight="bold" />
+                            </Button>
+                          </div>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7"
-                            onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                            className="h-8 w-8 ml-auto text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => removeItem(item.product.id)}
                           >
-                            <Minus size={16} weight="bold" />
-                          </Button>
-                          <span className="text-sm font-semibold w-8 text-center">
-                            {item.quantity}
-                          </span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                            disabled={item.quantity >= item.product.stock}
-                          >
-                            <Plus size={16} weight="bold" />
+                            <Trash size={18} />
                           </Button>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 ml-auto text-destructive hover:text-destructive hover:bg-destructive/10"
-                          onClick={() => removeItem(item.product.id)}
-                        >
-                          <Trash size={18} />
-                        </Button>
+                      </div>
+                      
+                      <div className="text-right">
+                        <p className="font-bold text-base">
+                          {formatCurrency(item.product.price * item.quantity)}
+                        </p>
                       </div>
                     </div>
-                    
-                    <div className="text-right">
-                      <p className="font-bold text-base">
-                        {formatCurrency(item.product.price * item.quantity)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
           </>
         )}
       </SheetContent>
