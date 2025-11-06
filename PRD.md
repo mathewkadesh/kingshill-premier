@@ -27,32 +27,32 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Success criteria**: All calculations update within 100ms, VAT is accurate to 2 decimal places, basket persists across sessions
 
 ### 3. Collection Time Scheduling
-- **Functionality**: Date picker with available time slots (30-minute intervals), supports same-day and future scheduling, prevents double-booking
-- **Purpose**: Allow customers to choose convenient collection times while managing store capacity
+- **Functionality**: Date picker with available time slots (30-minute intervals), supports same-day and future scheduling, prevents double-booking, contact number collection
+- **Purpose**: Allow customers to choose convenient collection times while managing store capacity and ensuring contactability
 - **Trigger**: Customer clicks "Proceed to Collection & Payment" in basket
 - **Progression**: View basket → Select collection option (Today/Future) → Choose date → Select available time slot → Confirm slot → Proceed to payment
-- **Success criteria**: Only available slots shown, past times are disabled, confirmation displays chosen time clearly
+- **Success criteria**: Only available slots shown, past times are disabled, confirmation displays chosen time clearly, customer phone number collected and validated
 
 ### 4. Customer Authentication & Accounts
-- **Functionality**: Sign up/login system with JWT tokens, persistent sessions, password security, guest checkout option
-- **Purpose**: Enable saved payment methods, order history, receipt downloads, and personalized reordering
+- **Functionality**: Sign up/login system with JWT tokens, persistent sessions, password security, guest checkout option with mandatory contact number
+- **Purpose**: Enable saved payment methods, order history, receipt downloads, and personalized reordering; ensure contactability for all customers
 - **Trigger**: Customer clicks "Sign in / Register" or attempts to save payment method
-- **Progression**: Click sign in → Enter email/password (or register) → Authenticate → Access account features (saved cards, order history, quick reorder)
-- **Success criteria**: Login persists across sessions, guest checkout works seamlessly, passwords are hashed, JWT expires appropriately
+- **Progression**: Click sign in → Enter email/password (or register) → Authenticate → Access account features (saved cards, order history, quick reorder) | Guest: Provide name & phone → Proceed with order
+- **Success criteria**: Login persists across sessions, guest checkout works seamlessly with phone validation, passwords are hashed, JWT expires appropriately, UK phone numbers validated
 
 ### 5. Mock Payment Processing
-- **Functionality**: Apple Pay simulation, saved card/wallet management, new card addition (tokenized mock), payment confirmation
-- **Purpose**: Demonstrate complete checkout flow with modern payment options without actual payment gateway integration
+- **Functionality**: Apple Pay simulation, saved card/wallet management, new card addition (tokenized mock), payment confirmation, mandatory terms agreement
+- **Purpose**: Demonstrate complete checkout flow with modern payment options and ensure customers agree to collection terms
 - **Trigger**: Customer confirms collection time and proceeds to payment
-- **Progression**: Choose payment method (Apple Pay/Saved/New) → Enter details (if new card) → Process payment → Show confirmation → Create order record
-- **Success criteria**: Payment flow feels realistic, confirmation shows order number and collection details, order status is "Pending Collection"
+- **Progression**: Review terms & conditions → Agree to terms (mandatory checkbox) → Choose payment method (Apple Pay/Saved/New) → Enter details (if new card) → Process payment → Show confirmation → Create order record
+- **Success criteria**: Payment flow feels realistic, terms must be agreed before payment, confirmation shows order number, collection details, phone number, late collection policy, and ID requirements if applicable; order status is "Pending Collection"
 
-### 6. Age-Restricted Product Handling
-- **Functionality**: Automatic flagging of orders containing alcohol, cigarettes, vapes, or lottery with "ID REQUIRED AT COLLECTION" notices
-- **Purpose**: Ensure legal compliance and prepare both customer and staff for ID verification at collection
-- **Trigger**: Customer adds age-restricted item to basket
-- **Progression**: Add restricted item → 18+ badge appears → Checkout shows ID warning → Order flagged → Admin sees ID requirement → Staff verifies at collection
-- **Success criteria**: All age-restricted items are flagged, warnings appear in checkout and confirmation, admin view highlights ID checks prominently
+### 6. Age-Restricted Product Handling & Collection Terms
+- **Functionality**: Automatic flagging of orders containing alcohol, cigarettes, vapes, or lottery with "ID REQUIRED AT COLLECTION" notices; comprehensive collection terms including late fees and ID requirements
+- **Purpose**: Ensure legal compliance, prepare both customer and staff for ID verification at collection, and establish clear expectations for collection timing and penalties
+- **Trigger**: Customer adds age-restricted item to basket or views terms during checkout
+- **Progression**: Add restricted item → 18+ badge appears → Checkout shows ID warning → Review terms (late collection fees, ID requirements) → Agree to terms → Order flagged → Admin sees ID requirement → Staff verifies at collection
+- **Success criteria**: All age-restricted items are flagged, warnings appear in checkout and confirmation, terms clearly state: £1.00 fee for 2+ hours late, £2.50 restocking fee if not collected by closing, mandatory ID check for 18+ items, 1-hour courtesy call policy; admin view highlights ID checks prominently
 
 ### 7. Admin Dashboard
 - **Functionality**: Left-sidebar navigation with sections for Orders, Products, Stock Management, Reports/Analytics, with CRUD operations
@@ -87,13 +87,17 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Out of Stock During Checkout** - If an item sells out while customer is checking out, show clear notification and remove item from basket with option to continue or browse alternatives
 - **Expired Time Slots** - If a customer leaves checkout page open and their selected time slot becomes unavailable, prompt them to select a new slot before payment
 - **Abandoned Baskets** - Preserve basket contents for 24 hours for logged-in users, 2 hours for guests, with option to clear manually
-- **Age Restriction Attempts** - All age-restricted purchases are allowed online but flagged; no age verification happens until in-person collection
+- **Age Restriction Attempts** - All age-restricted purchases are allowed online but flagged; no age verification happens until in-person collection with valid photo ID
 - **Duplicate Orders** - Prevent duplicate order submission with debounced payment button and order ID tracking
 - **Network Failures** - Show clear error messages for failed API calls, preserve form data, provide retry mechanism
-- **Invalid Promo Codes** - Gracefully handle invalid codes with helpful error messages (future feature)
+- **Invalid Phone Numbers** - Validate UK phone numbers (format: 07XXX XXXXXX or +447XXX XXXXXX), provide clear error messages for invalid formats
+- **Late Collection** - System tracks collection windows: 1-hour grace period with courtesy call, 2+ hours incurs £1.00 storage fee, uncollected by closing (10 PM) results in £2.50 restocking fee
+- **No-Show Customers** - Staff can call customer phone number if not arrived within 1 hour of slot; orders not collected by closing are auto-cancelled with fee
+- **ID Check Failures** - Staff can reject collection if customer cannot provide valid ID for age-restricted items (driving licence, passport, PASS card); order refunded minus restocking fee
 - **Concurrent Admin Edits** - Last-write-wins for now, with future consideration for optimistic locking
 - **Mobile Keyboard Overlap** - Ensure input fields scroll into view and forms are accessible on small screens
 - **Payment Failures** - Clear error messaging with option to try different payment method, order is not created until payment succeeds
+- **Terms Not Agreed** - Payment button disabled until customer checks terms agreement box; clear error if attempting to proceed without agreement
 
 ## Design Direction
 

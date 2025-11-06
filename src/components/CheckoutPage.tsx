@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { format, addDays, setHours, setMinutes, isAfter, isBefore, startOfDay } from 'date-fns'
-import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus, CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus, CaretLeft, CaretRight, Info } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -10,6 +10,7 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useCart } from '@/hooks/use-cart'
 import { useAuth } from '@/hooks/use-auth'
 import { useKV } from '@github/spark/hooks'
@@ -46,8 +47,10 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   
   const [guestInfo, setGuestInfo] = useState({
     name: '',
-    email: ''
+    phone: ''
   })
+  
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
 
   const [cardDetails, setCardDetails] = useState({
     number: '',
@@ -126,8 +129,22 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   }
 
   const handleProcessPayment = () => {
-    if (!isAuthenticated && (!guestInfo.name || !guestInfo.email)) {
-      toast.error('Please provide your name and email')
+    if (!isAuthenticated && (!guestInfo.name || !guestInfo.phone)) {
+      toast.error('Please provide your name and contact number')
+      return
+    }
+
+    if (!isAuthenticated && guestInfo.phone) {
+      const phoneRegex = /^(\+44|0)[0-9]{10}$/
+      const cleanPhone = guestInfo.phone.replace(/\s/g, '')
+      if (!phoneRegex.test(cleanPhone)) {
+        toast.error('Please enter a valid UK phone number')
+        return
+      }
+    }
+
+    if (!agreedToTerms) {
+      toast.error('Please agree to the collection terms and conditions')
       return
     }
 
@@ -150,8 +167,9 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       id: generateId(),
       orderNumber: generateOrderNumber(),
       customerId: user?.id,
-      customerEmail: isAuthenticated && user ? user.email : guestInfo.email,
+      customerEmail: isAuthenticated && user ? user.email : '',
       customerName: isAuthenticated && user ? user.name : guestInfo.name,
+      customerPhone: isAuthenticated && user?.phone ? user.phone : guestInfo.phone,
       items: items,
       subtotal: cart.subtotal,
       vat: cart.vat,
@@ -201,7 +219,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
             </div>
             <CardTitle className="text-2xl">Order Confirmed!</CardTitle>
             <CardDescription>
-              Thank you for your order. We'll have it ready for collection.
+              Your order is confirmed and will be ready for collection. We'll call you if there are any issues.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -227,12 +245,20 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
               </div>
             </div>
 
+            <Alert className="bg-primary/10 border-primary/30">
+              <Info size={20} className="text-primary" />
+              <AlertDescription className="ml-2">
+                <strong>Important:</strong> Please arrive during your collection time slot. 
+                If you don't arrive within 1 hour, we'll call you at {completedOrder.customerPhone || 'your registered number'}.
+              </AlertDescription>
+            </Alert>
+
             {requiresIdCheck && (
               <Alert className="border-warning bg-warning/10">
                 <Warning size={20} className="text-warning" />
                 <AlertDescription className="ml-2">
                   <strong>ID Required:</strong> Your order contains age-restricted items. 
-                  Please bring a valid photo ID for verification at collection.
+                  Please bring a valid photo ID (driving licence, passport, or PASS card) for verification at collection.
                 </AlertDescription>
               </Alert>
             )}
@@ -259,9 +285,21 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
             <div className="bg-muted/50 p-4 rounded-lg text-sm space-y-2">
               <p className="font-medium">Collection Address:</p>
-              <p>Kingshill Premier Store</p>
+              <p>Kingshill Mart</p>
               <p>123 Kingshill Avenue</p>
               <p>London, UK</p>
+            </div>
+
+            <div className="bg-warning/10 border border-warning/30 p-4 rounded-lg text-sm space-y-2">
+              <p className="font-semibold text-foreground flex items-center gap-2">
+                <Clock size={16} className="text-warning" />
+                Collection Reminders:
+              </p>
+              <ul className="space-y-1 text-muted-foreground ml-6">
+                <li>• Late collection (2+ hours): £1.00 storage fee</li>
+                <li>• Not collected by closing: £2.50 restocking fee</li>
+                {requiresIdCheck && <li>• Valid photo ID required for age-restricted items</li>}
+              </ul>
             </div>
 
             <Button onClick={handleFinish} className="w-full" size="lg">
@@ -487,7 +525,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   <CardContent className="space-y-4">
                     {!isAuthenticated && (
                       <div className="space-y-3 p-4 bg-muted rounded-lg">
-                        <Label>Guest Checkout</Label>
+                        <Label>Guest Checkout - Contact Information</Label>
                         <div className="space-y-2">
                           <input
                             type="text"
@@ -498,13 +536,16 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                             required
                           />
                           <input
-                            type="email"
-                            placeholder="Email Address"
-                            value={guestInfo.email}
-                            onChange={(e) => setGuestInfo({ ...guestInfo, email: e.target.value })}
+                            type="tel"
+                            placeholder="Contact Number (e.g., 07123456789)"
+                            value={guestInfo.phone}
+                            onChange={(e) => setGuestInfo({ ...guestInfo, phone: e.target.value })}
                             className="w-full px-3 py-2 rounded-md border"
                             required
                           />
+                          <p className="text-xs text-muted-foreground">
+                            We'll call you if there are any issues with your order or if you don't arrive within the pickup window.
+                          </p>
                         </div>
                       </div>
                     )}
@@ -605,11 +646,99 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   </CardContent>
                 </Card>
 
+                <Card className="border-primary/30">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Info size={20} />
+                      Click & Collect Terms
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3 text-sm">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-foreground">Collection Requirements:</h4>
+                        <ul className="space-y-1 text-muted-foreground ml-4">
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>You must collect your order within your selected 30-minute time slot</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Valid photo ID is <strong className="text-foreground">required</strong> for all orders containing age-restricted items (alcohol, cigarettes, vapes)</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Accepted ID: UK driving licence, passport, or PASS-accredited ID card</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Please bring your order number for quick collection</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <Separator />
+
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-foreground">Late Collection Policy:</h4>
+                        <ul className="space-y-1 text-muted-foreground ml-4">
+                          <li className="flex gap-2">
+                            <span className="text-warning">•</span>
+                            <span>If you don't arrive within 1 hour of your collection time, we will call you to confirm</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-warning">•</span>
+                            <span>Orders not collected within 2 hours will incur a <strong className="text-foreground">£1.00 storage fee</strong></span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-destructive">•</span>
+                            <span>Orders not collected by store closing (10:00 PM) will be cancelled with a <strong className="text-foreground">£2.50 restocking fee</strong> deducted from your refund</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <Separator />
+
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-foreground">Important Notes:</h4>
+                        <ul className="space-y-1 text-muted-foreground ml-4">
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>We reserve the right to refuse age-restricted sales if adequate ID is not provided</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Chilled and frozen items must be collected within the designated time slot to ensure quality</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>If an item is unavailable, we'll contact you for a suitable substitution or refund</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
+                      <Checkbox 
+                        id="terms" 
+                        checked={agreedToTerms}
+                        onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                      />
+                      <Label 
+                        htmlFor="terms" 
+                        className="text-sm font-normal cursor-pointer leading-relaxed"
+                      >
+                        I have read and agree to the Click & Collect terms and conditions, including ID requirements for age-restricted items and late collection fees
+                      </Label>
+                    </div>
+                  </CardContent>
+                </Card>
+
                 <div className="flex gap-4">
                   <Button variant="outline" onClick={() => setStep('collection')}>
                     Back
                   </Button>
-                  <Button onClick={handleProcessPayment} className="flex-1" size="lg">
+                  <Button onClick={handleProcessPayment} className="flex-1" size="lg" disabled={!agreedToTerms}>
                     Complete Order - {formatCurrency(cart.total)}
                   </Button>
                 </div>

@@ -37,6 +37,7 @@ export interface User {
   id: string
   email: string
   name: string
+  phone?: string
   role: 'customer' | 'admin'
   savedPaymentMethods: SavedPaymentMethod[]
   createdAt: string
@@ -62,6 +63,7 @@ export interface Order {
   customerId?: string
   customerEmail: string
   customerName: string
+  customerPhone?: string
   items: CartItem[]
   subtotal: number
   vat: number

@@ -94,7 +94,9 @@ export function AdminOrders() {
           <div>
             <p className="text-sm font-medium mb-1">Customer</p>
             <p className="text-sm text-muted-foreground">{order.customerName}</p>
-            <p className="text-sm text-muted-foreground">{order.customerEmail}</p>
+            {order.customerPhone && (
+              <p className="text-sm text-muted-foreground">📞 {order.customerPhone}</p>
+            )}
           </div>
           <div>
             <p className="text-sm font-medium mb-1">Payment</p>
