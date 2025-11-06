@@ -8,6 +8,7 @@
   
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    position: relative;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -22,6 +23,43 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+}
+
+.theme-background-emojis {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.theme-emoji {
+  position: absolute;
+  animation: float 10s infinite ease-in-out;
+  user-select: none;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-5deg);
+  }
+  75% {
+    transform: translateY(-15px) rotate(3deg);
+  }
+}
+
+main {
+  position: relative;
+  z-index: 1;
 }
 
 :root {

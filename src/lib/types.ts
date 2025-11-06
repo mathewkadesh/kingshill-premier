@@ -130,3 +130,21 @@ export interface ThemeColors {
   background: string
   foreground: string
 }
+
+export interface ThemeVisuals {
+  emoji: string
+  backgroundEmojis: string[]
+  backgroundPattern?: string
+  imageUrl?: string
+}
+
+export interface ThemeCustomization {
+  customColors?: Partial<ThemeColors>
+}
+
+export interface EnhancedTheme {
+  name: string
+  description: string
+  colors: ThemeColors
+  visuals: ThemeVisuals
+}

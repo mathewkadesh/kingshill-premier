@@ -21,7 +21,7 @@ import { AdminStock } from '@/components/admin/AdminStock'
 import { AdminTheme } from '@/components/admin/AdminTheme'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
-import { SeasonalTheme } from '@/lib/types'
+import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
 type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin'
@@ -30,6 +30,7 @@ type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'theme'
 function App() {
   useInitData()
   const [activeTheme] = useKV<SeasonalTheme>('active-theme', 'default')
+  const [themeCustomizations] = useKV<Partial<Record<SeasonalTheme, Partial<ThemeColors>>>>('theme-customizations', {})
   
   const [currentPage, setCurrentPage] = useState<Page>('shop')
   const [adminSection, setAdminSection] = useState<AdminSection>('dashboard')
@@ -39,9 +40,10 @@ function App() {
 
   useEffect(() => {
     if (activeTheme) {
-      applyTheme(activeTheme)
+      const customization = themeCustomizations?.[activeTheme]
+      applyTheme(activeTheme, customization)
     }
-  }, [activeTheme])
+  }, [activeTheme, themeCustomizations])
 
   const handleCheckout = () => {
     setCurrentPage('checkout')
