@@ -1,6 +1,6 @@
-import { createContext, useContext, ReactNode } from 'react'
+import { createContext, useContext, ReactNode, useMemo } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { CartItem, Product } from '@/lib/types'
+import { CartItem, Product, Coupon, SalesCampaign } from '@/lib/types'
 import { calculateCartTotals } from '@/lib/cart-utils'
 
 interface CartContextType {
@@ -11,12 +11,26 @@ interface CartContextType {
   clearCart: () => void
   itemCount: number
   cart: ReturnType<typeof calculateCartTotals>
+  appliedCoupon: Coupon | null
+  setAppliedCoupon: (coupon: Coupon | null) => void
+  activeCampaigns: SalesCampaign[]
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useKV<CartItem[]>('cart-items', [])
+  const [appliedCoupon, setAppliedCoupon] = useKV<Coupon | null>('applied-coupon', null)
+  const [allCampaigns] = useKV<SalesCampaign[]>('sales-campaigns', [])
+
+  const activeCampaigns = useMemo(() => {
+    const now = new Date()
+    return (allCampaigns || []).filter(campaign => 
+      campaign.isActive && 
+      new Date(campaign.startDate) <= now && 
+      new Date(campaign.endDate) >= now
+    )
+  }, [allCampaigns])
 
   const addItem = (product: Product, quantity: number = 1) => {
     setItems((currentItems = []) => {
@@ -55,10 +69,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = () => {
     setItems([])
+    setAppliedCoupon(null)
   }
 
   const itemCount = (items || []).reduce((sum, item) => sum + item.quantity, 0)
-  const cart = calculateCartTotals(items || [])
+  const cart = calculateCartTotals(items || [], appliedCoupon || null, activeCampaigns)
 
   return (
     <CartContext.Provider
@@ -69,7 +84,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         clearCart,
         itemCount,
-        cart
+        cart,
+        appliedCoupon: appliedCoupon || null,
+        setAppliedCoupon,
+        activeCampaigns
       }}
     >
       {children}

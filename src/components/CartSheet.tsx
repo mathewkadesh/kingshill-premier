@@ -1,4 +1,4 @@
-import { X, Plus, Minus, Trash, ShoppingCart } from '@phosphor-icons/react'
+import { X, Plus, Minus, Trash, ShoppingCart, Tag, Sparkle } from '@phosphor-icons/react'
 import {
   Sheet,
   SheetContent,
@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Badge } from '@/components/ui/badge'
 import { useCart } from '@/hooks/use-cart'
 import { formatCurrency } from '@/lib/cart-utils'
 
@@ -20,12 +21,14 @@ interface CartSheetProps {
 }
 
 export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
-  const { items, updateQuantity, removeItem, cart } = useCart()
+  const { items, updateQuantity, removeItem, cart, activeCampaigns } = useCart()
 
   const handleCheckout = () => {
     onClose()
     onCheckout()
   }
+
+  const hasActivePromotions = activeCampaigns.length > 0 || (cart.discounts && cart.discounts.length > 0)
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
@@ -56,11 +59,52 @@ export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
         ) : (
           <>
             <div className="space-y-4 pt-4 flex-shrink-0">
+              {hasActivePromotions && (
+                <div className="bg-primary/10 border border-primary/30 p-3 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Sparkle size={16} weight="fill" className="text-primary" />
+                    <p className="text-sm font-semibold text-primary">Active Promotions</p>
+                  </div>
+                  <div className="space-y-1">
+                    {activeCampaigns.map(campaign => (
+                      <p key={campaign.id} className="text-xs text-muted-foreground">
+                        • {campaign.name}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-3 bg-primary/5 border border-primary/20 p-4 rounded-lg">
+                {cart.discounts && cart.discounts.length > 0 && (
+                  <>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Subtotal</span>
+                        <span>{formatCurrency(cart.subtotal)}</span>
+                      </div>
+                      {cart.discounts.map((discount) => (
+                        <div key={discount.id} className="flex justify-between text-sm text-success">
+                          <span className="flex items-center gap-1">
+                            <Tag size={14} />
+                            {discount.name}
+                          </span>
+                          <span>-{formatCurrency(discount.discountAmount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <Separator />
+                  </>
+                )}
                 <div className="flex justify-between text-xl font-bold">
                   <span>Total</span>
                   <span className="text-primary">{formatCurrency(cart.total)}</span>
                 </div>
+                {cart.discounts && cart.discounts.length > 0 && (
+                  <p className="text-xs text-success font-medium">
+                    You're saving {formatCurrency(cart.discounts.reduce((sum, d) => sum + d.discountAmount, 0))}!
+                  </p>
+                )}
                 <p className="text-xs text-muted-foreground">
                   VAT included in all prices
                 </p>

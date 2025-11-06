@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { format, addDays, setHours, setMinutes, isAfter, isBefore, startOfDay } from 'date-fns'
-import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus, CaretLeft, CaretRight, Info } from '@phosphor-icons/react'
+import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus, CaretLeft, CaretRight, Info, Tag, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -14,8 +14,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { useCart } from '@/hooks/use-cart'
 import { useAuth } from '@/hooks/use-auth'
 import { useKV } from '@github/spark/hooks'
-import { formatCurrency, generateOrderNumber, generateId, hasAgeRestrictedItems } from '@/lib/cart-utils'
-import { Order, Product } from '@/lib/types'
+import { formatCurrency, generateOrderNumber, generateId, hasAgeRestrictedItems, validateCoupon } from '@/lib/cart-utils'
+import { Order, Product, Coupon } from '@/lib/types'
 import { toast } from 'sonner'
 
 interface CheckoutPageProps {
@@ -32,10 +32,11 @@ const TIME_SLOTS = [
 const MAX_ORDERS_PER_SLOT = 10
 
 export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
-  const { cart, items, clearCart, addItem } = useCart()
+  const { cart, items, clearCart, addItem, appliedCoupon, setAppliedCoupon } = useCart()
   const { user, isAuthenticated } = useAuth()
   const [orders, setOrders] = useKV<Order[]>('orders', [])
   const [allProducts] = useKV<Product[]>('products', [])
+  const [allCoupons, setAllCoupons] = useKV<Coupon[]>('coupons', [])
 
   const [step, setStep] = useState<'collection' | 'payment' | 'confirmation'>('collection')
   const [collectionType, setCollectionType] = useState<'today' | 'future'>('today')
@@ -44,6 +45,8 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const [paymentMethod, setPaymentMethod] = useState<'apple-pay' | 'saved-card' | 'new-card'>('apple-pay')
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null)
   const [slotCounts, setSlotCounts] = useState<Record<string, number>>({})
+  const [couponCode, setCouponCode] = useState('')
+  const [couponError, setCouponError] = useState<string | null>(null)
   
   const [guestInfo, setGuestInfo] = useState({
     name: '',
@@ -128,6 +131,41 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
     setStep('payment')
   }
 
+  const handleApplyCoupon = () => {
+    const trimmedCode = couponCode.trim().toUpperCase()
+    
+    if (!trimmedCode) {
+      setCouponError('Please enter a coupon code')
+      return
+    }
+
+    const coupon = (allCoupons || []).find(c => c.code.toUpperCase() === trimmedCode)
+    
+    if (!coupon) {
+      setCouponError('Invalid coupon code')
+      return
+    }
+
+    const validation = validateCoupon(coupon, items, cart.subtotal)
+    
+    if (!validation.valid) {
+      setCouponError(validation.message || 'Coupon is not valid')
+      return
+    }
+
+    setAppliedCoupon(coupon)
+    setCouponCode('')
+    setCouponError(null)
+    toast.success(`Coupon "${coupon.code}" applied successfully!`)
+  }
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null)
+    setCouponCode('')
+    setCouponError(null)
+    toast.success('Coupon removed')
+  }
+
   const handleProcessPayment = () => {
     if (!isAuthenticated && (!guestInfo.name || !guestInfo.phone)) {
       toast.error('Please provide your name and contact number')
@@ -181,6 +219,16 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       hasAgeRestricted: requiresIdCheck,
       requiresIdCheck: requiresIdCheck,
       createdAt: new Date().toISOString()
+    }
+
+    if (appliedCoupon) {
+      setAllCoupons((current = []) => 
+        current.map(c => 
+          c.id === appliedCoupon.id 
+            ? { ...c, timesUsed: c.timesUsed + 1 } 
+            : c
+        )
+      )
     }
 
     setOrders((currentOrders = []) => [...currentOrders, order])
@@ -515,6 +563,75 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
+                      <Tag size={24} />
+                      Promo Code
+                    </CardTitle>
+                    <CardDescription>
+                      Have a coupon code? Apply it here for discounts
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {appliedCoupon ? (
+                      <div className="p-4 bg-success/10 border border-success/30 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <Tag size={20} className="text-success" weight="fill" />
+                            <span className="font-semibold text-success">Coupon Applied</span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleRemoveCoupon}
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          >
+                            <X size={18} />
+                          </Button>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="font-mono font-bold text-lg">{appliedCoupon.code}</p>
+                          <p className="text-sm text-muted-foreground">{appliedCoupon.description}</p>
+                          <p className="text-sm font-semibold text-success">
+                            Saving: {formatCurrency(cart.discounts?.find(d => d.type === 'coupon')?.discountAmount || 0)}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Enter coupon code"
+                            value={couponCode}
+                            onChange={(e) => {
+                              setCouponCode(e.target.value.toUpperCase())
+                              setCouponError(null)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                handleApplyCoupon()
+                              }
+                            }}
+                            className="uppercase font-mono"
+                          />
+                          <Button onClick={handleApplyCoupon} variant="secondary">
+                            Apply
+                          </Button>
+                        </div>
+                        {couponError && (
+                          <Alert variant="destructive" className="py-2">
+                            <AlertDescription className="text-sm">
+                              {couponError}
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
                       <CreditCard size={24} />
                       Payment Method
                     </CardTitle>
@@ -761,10 +878,38 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   ))}
                 </div>
                 <Separator />
-                <div className="flex justify-between text-lg font-bold">
-                  <span>Total</span>
-                  <span className="text-primary">{formatCurrency(cart.total)}</span>
-                </div>
+                {cart.discounts && cart.discounts.length > 0 ? (
+                  <>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Subtotal</span>
+                        <span>{formatCurrency(cart.subtotal)}</span>
+                      </div>
+                      {cart.discounts.map((discount) => (
+                        <div key={discount.id} className="flex justify-between text-sm text-success">
+                          <span className="flex items-center gap-1">
+                            <Tag size={14} />
+                            {discount.name}
+                          </span>
+                          <span>-{formatCurrency(discount.discountAmount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <Separator />
+                    <div className="flex justify-between text-lg font-bold">
+                      <span>Total</span>
+                      <span className="text-primary">{formatCurrency(cart.total)}</span>
+                    </div>
+                    <p className="text-xs text-success font-medium">
+                      You're saving {formatCurrency(cart.discounts.reduce((sum, d) => sum + d.discountAmount, 0))}!
+                    </p>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-lg font-bold">
+                    <span>Total</span>
+                    <span className="text-primary">{formatCurrency(cart.total)}</span>
+                  </div>
+                )}
                 <p className="text-xs text-muted-foreground">
                   VAT included in prices
                 </p>

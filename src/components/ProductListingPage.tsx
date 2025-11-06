@@ -1,9 +1,9 @@
 import { useState, useMemo, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Product, ProductCategory } from '@/lib/types'
+import { Product, ProductCategory, SalesCampaign } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, ShoppingBag, Package } from '@phosphor-icons/react'
+import { ArrowRight, ShoppingBag, Package, Sparkle } from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
 
 const CATEGORIES: { value: ProductCategory | 'all'; label: string; emoji: string }[] = [
@@ -23,8 +23,22 @@ interface ProductListingPageProps {
 
 export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps) {
   const [products] = useKV<Product[]>('products', [])
+  const [campaigns] = useKV<SalesCampaign[]>('sales-campaigns', [])
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'all'>('all')
   const productsRef = useRef<HTMLDivElement>(null)
+
+  const activeCampaigns = useMemo(() => {
+    const now = new Date()
+    return (campaigns || [])
+      .filter(c => 
+        c.isActive && 
+        new Date(c.startDate) <= now && 
+        new Date(c.endDate) >= now &&
+        c.bannerText
+      )
+      .sort((a, b) => b.priority - a.priority)
+      .slice(0, 3)
+  }, [campaigns])
 
   const filteredProducts = useMemo(() => {
     let filtered = products || []
@@ -94,6 +108,32 @@ export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps
           </div>
         </div>
       </section>
+
+      {activeCampaigns.length > 0 && (
+        <section className="py-6 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 border-b border-border">
+          <div className="container mx-auto px-4 md:px-6 lg:px-8">
+            <div className="space-y-3">
+              {activeCampaigns.map((campaign) => (
+                <div
+                  key={campaign.id}
+                  className="rounded-xl p-4 md:p-6 text-center font-semibold shadow-md hover:shadow-lg transition-shadow cursor-pointer"
+                  style={{ 
+                    backgroundColor: campaign.bannerColor || '#f3f4f6',
+                    color: campaign.bannerColor ? '#000' : 'inherit'
+                  }}
+                  onClick={scrollToProducts}
+                >
+                  <div className="flex items-center justify-center gap-2 text-base md:text-lg">
+                    <Sparkle weight="fill" size={20} />
+                    <span>{campaign.bannerText}</span>
+                    <Sparkle weight="fill" size={20} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="py-12 bg-card border-b border-border">
         <div className="container mx-auto px-4 md:px-6 lg:px-8">
