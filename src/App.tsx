@@ -32,6 +32,7 @@ function App() {
   const [adminSection, setAdminSection] = useState<AdminSection>('dashboard')
   const [cartSheetOpen, setCartSheetOpen] = useState(false)
   const [authDialogOpen, setAuthDialogOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     if (activeTheme) {
@@ -90,10 +91,12 @@ function App() {
             onAuthClick={() => setAuthDialogOpen(true)}
             onOrdersClick={() => setCurrentPage('orders')}
             onShopClick={() => setCurrentPage('shop')}
+            onSearch={setSearchQuery}
+            searchQuery={searchQuery}
           />
 
           <main>
-            {currentPage === 'shop' && <ProductListingPage />}
+            {currentPage === 'shop' && <ProductListingPage searchQuery={searchQuery} />}
             {currentPage === 'checkout' && (
               <CheckoutPage
                 onComplete={handleCheckoutComplete}
@@ -109,7 +112,7 @@ function App() {
             <Button
               size="lg"
               onClick={() => setCurrentPage('admin')}
-              className="shadow-lg"
+              className="shadow-xl rounded-2xl"
             >
               <ShieldCheck size={20} className="mr-2" />
               Admin Access

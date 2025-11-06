@@ -1,26 +1,29 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Product, ProductCategory } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { MagnifyingGlass, ArrowRight, Sparkle } from '@phosphor-icons/react'
+import { ArrowRight, ShoppingBag, Package } from '@phosphor-icons/react'
+import { Card } from '@/components/ui/card'
 
-const CATEGORIES: { value: ProductCategory | 'all'; label: string }[] = [
-  { value: 'all', label: 'All Products' },
-  { value: 'groceries', label: 'Groceries' },
-  { value: 'bakery', label: 'Bakery' },
-  { value: 'drinks', label: 'Drinks' },
-  { value: 'household', label: 'Household' },
-  { value: 'alcohol', label: 'Alcohol' },
-  { value: 'cigarettes', label: 'Cigarettes' },
-  { value: 'vapes', label: 'Vapes' },
+const CATEGORIES: { value: ProductCategory | 'all'; label: string; emoji: string }[] = [
+  { value: 'all', label: 'All', emoji: '🛒' },
+  { value: 'groceries', label: 'Groceries', emoji: '🥫' },
+  { value: 'bakery', label: 'Bakery', emoji: '🥖' },
+  { value: 'drinks', label: 'Drinks', emoji: '🥤' },
+  { value: 'household', label: 'Household', emoji: '🧹' },
+  { value: 'alcohol', label: 'Alcohol', emoji: '🍷' },
+  { value: 'cigarettes', label: 'Cigarettes', emoji: '🚬' },
+  { value: 'vapes', label: 'Vapes', emoji: '💨' },
 ]
 
-export function ProductListingPage() {
+interface ProductListingPageProps {
+  searchQuery?: string
+}
+
+export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps) {
   const [products] = useKV<Product[]>('products', [])
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'all'>('all')
-  const [searchQuery, setSearchQuery] = useState('')
   const productsRef = useRef<HTMLDivElement>(null)
 
   const filteredProducts = useMemo(() => {
@@ -42,7 +45,7 @@ export function ProductListingPage() {
   }, [products, selectedCategory, searchQuery])
 
   const featuredProducts = useMemo(() => {
-    return (products || []).filter(p => p.isActive).slice(0, 6)
+    return (products || []).filter(p => p.isActive).slice(0, 5)
   }, [products])
 
   const scrollToProducts = () => {
@@ -50,60 +53,93 @@ export function ProductListingPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <section className="relative bg-gradient-to-br from-background via-background to-muted overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent"></div>
+    <div className="min-h-screen bg-background">
+      <section className="relative bg-gradient-to-br from-primary/10 via-background to-background overflow-hidden border-b border-border">
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute top-10 right-10 w-64 h-64 bg-primary rounded-full blur-3xl"></div>
+          <div className="absolute bottom-10 left-10 w-96 h-96 bg-accent rounded-full blur-3xl"></div>
+        </div>
         
-        <div className="container mx-auto px-4 md:px-6 lg:px-8 py-20 md:py-32 relative">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
-              <Sparkle size={16} weight="fill" />
-              <span>Your Local Corner Shop, Now Online</span>
+        <div className="container mx-auto px-4 md:px-6 lg:px-8 py-12 md:py-16 relative">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 leading-tight">
+                Fresh Groceries
+                <br />
+                <span className="text-primary">Delivered to Your Door</span>
+              </h1>
+              
+              <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-xl leading-relaxed">
+                Enjoy farm-fresh quality, affordable prices, and doorstep delivery without the hassle.
+              </p>
+              
+              <Button 
+                size="lg" 
+                className="text-base h-12 px-8 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-shadow"
+                onClick={scrollToProducts}
+              >
+                Shop Now
+                <ArrowRight size={20} className="ml-2" weight="bold" />
+              </Button>
             </div>
             
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6">
-              Shop Local,
-              <br />
-              <span className="text-primary">Collect Whenever</span>
-            </h1>
-            
-            <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-              Browse hundreds of products from your favorite corner shop. Order online, choose your collection time, and pick up at your convenience.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg" 
-                className="text-base h-12 px-8"
-                onClick={scrollToProducts}
-              >
-                Start Shopping
-                <ArrowRight size={20} className="ml-2" />
-              </Button>
-              <Button 
-                size="lg" 
-                variant="outline"
-                className="text-base h-12 px-8"
-                onClick={scrollToProducts}
-              >
-                View All Products
-              </Button>
+            <div className="hidden md:flex items-center justify-center">
+              <div className="relative w-full max-w-md aspect-square">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-3xl"></div>
+                <div className="absolute inset-4 flex items-center justify-center text-8xl">
+                  🥗
+                </div>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
+      <section className="py-12 bg-card border-b border-border">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-bold mb-8 text-center md:text-left">Categories</h2>
+          
+          <div className="grid grid-cols-4 md:grid-cols-8 gap-4 md:gap-6">
+            {CATEGORIES.map((category) => (
+              <button
+                key={category.value}
+                onClick={() => {
+                  setSelectedCategory(category.value)
+                  scrollToProducts()
+                }}
+                className={`flex flex-col items-center gap-2 md:gap-3 group ${
+                  selectedCategory === category.value ? 'text-primary' : 'text-foreground'
+                }`}
+              >
+                <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center text-3xl md:text-4xl transition-all ${
+                  selectedCategory === category.value 
+                    ? 'bg-primary/10 ring-2 ring-primary shadow-lg' 
+                    : 'bg-secondary group-hover:bg-primary/5 group-hover:shadow-md'
+                }`}>
+                  {category.emoji}
+                </div>
+                <span className={`text-xs md:text-sm font-medium text-center transition-colors ${
+                  selectedCategory === category.value ? 'text-primary' : 'text-foreground group-hover:text-primary'
+                }`}>
+                  {category.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       {featuredProducts.length > 0 && (
-        <section className="py-16 md:py-24 bg-background">
+        <section className="py-12 md:py-16 bg-background">
           <div className="container mx-auto px-4 md:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Featured Products</h2>
-              <p className="text-muted-foreground text-lg">Popular items from our store</p>
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-bold mb-2">Featured Products</h2>
+                <p className="text-muted-foreground">Check out our top picks for you</p>
+              </div>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
               {featuredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -112,58 +148,99 @@ export function ProductListingPage() {
         </section>
       )}
 
-      <section ref={productsRef} className="py-16 md:py-24 bg-muted/30">
+      <section className="py-12 bg-card">
         <div className="container mx-auto px-4 md:px-6 lg:px-8">
-          <div className="mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">All Products</h2>
-            <p className="text-muted-foreground text-lg">
-              Browse our full selection of {products?.length || 0} products
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="relative overflow-hidden bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-xl transition-shadow">
+              <div className="p-8 md:p-10">
+                <h3 className="text-2xl md:text-3xl font-bold mb-3 text-orange-900">
+                  Fresh Vegetables and Fruit Basket
+                </h3>
+                <p className="text-orange-800 mb-6 text-sm md:text-base">
+                  Save up to 20% on our freshest produce. Farm to table quality delivered daily.
+                </p>
+                <Button size="lg" className="bg-orange-600 hover:bg-orange-700 text-white rounded-xl shadow-lg">
+                  Shop Now
+                  <ArrowRight size={18} className="ml-2" weight="bold" />
+                </Button>
+              </div>
+              <div className="absolute -right-8 -bottom-8 text-9xl opacity-20">
+                🥕
+              </div>
+            </Card>
+
+            <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-xl transition-shadow">
+              <div className="p-8 md:p-10">
+                <h3 className="text-2xl md:text-3xl font-bold mb-3 text-emerald-900">
+                  Power Up with Nature's Goodness
+                </h3>
+                <p className="text-emerald-800 mb-6 text-sm md:text-base">
+                  Organic options available. Boost your health with our premium selection.
+                </p>
+                <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-lg">
+                  View Collection
+                  <ArrowRight size={18} className="ml-2" weight="bold" />
+                </Button>
+              </div>
+              <div className="absolute -right-8 -bottom-8 text-9xl opacity-20">
+                🥗
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section ref={productsRef} className="py-12 md:py-16 bg-background">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="mb-8">
+            <div className="flex items-center gap-3 mb-3">
+              <Package size={32} weight="bold" className="text-primary" />
+              <h2 className="text-2xl md:text-3xl font-bold">
+                {selectedCategory === 'all' ? 'All Products' : CATEGORIES.find(c => c.value === selectedCategory)?.label}
+              </h2>
+            </div>
+            <p className="text-muted-foreground">
+              {searchQuery ? `Search results for "${searchQuery}"` : `Showing ${filteredProducts.length} products`}
             </p>
           </div>
 
-      <div className="mb-6 space-y-4">
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((category) => (
-            <Button
-              key={category.value}
-              variant={selectedCategory === category.value ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setSelectedCategory(category.value)}
-              className={selectedCategory === category.value ? 'bg-primary text-primary-foreground' : ''}
-            >
-              {category.label}
-            </Button>
-          ))}
-        </div>
-        
-        <div className="relative max-w-md">
-          <MagnifyingGlass 
-            size={18} 
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" 
-          />
-          <Input
-            placeholder="Search products..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-9"
-          />
-        </div>
-      </div>
-
           {filteredProducts.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-lg text-muted-foreground mb-2">No products found</p>
+            <div className="text-center py-16">
+              <div className="text-6xl mb-4">🔍</div>
+              <p className="text-xl text-muted-foreground mb-2">No products found</p>
               <p className="text-sm text-muted-foreground">
                 {searchQuery ? 'Try a different search term' : 'Check back soon for new items'}
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-5">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="py-16 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="max-w-2xl mx-auto text-center">
+            <ShoppingBag size={48} weight="bold" className="mx-auto mb-4" />
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Get free delivery on orders above £50
+            </h2>
+            <p className="text-lg mb-6 opacity-90">
+              Shop your daily essentials with ease. Fresh, fast, and delivered right to your doorstep.
+            </p>
+            <Button 
+              size="lg" 
+              variant="secondary"
+              className="rounded-xl font-semibold shadow-lg"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              Start Shopping
+            </Button>
+          </div>
         </div>
       </section>
     </div>

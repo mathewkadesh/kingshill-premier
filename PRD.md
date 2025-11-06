@@ -97,23 +97,23 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 
 ## Design Direction
 
-The design evokes a sophisticated, modern e-commerce experience inspired by premium brands like Parfets - clean and minimal with generous white space, elegant typography, and subtle gradients. The interface feels professional and refined while maintaining approachability, using a sophisticated dark navy/indigo primary color that exudes trust and quality. The design prioritizes visual hierarchy through bold typography, ample spacing, and purposeful animation that enhances rather than distracts.
+The design evokes a fresh, clean, and modern grocery store experience inspired by FreshMart - bright and inviting with generous white space, fresh green color scheme, and a layout that emphasizes product discovery through circular category icons and promotional banners. The interface feels approachable and health-focused while maintaining professionalism, using a vibrant green primary color that communicates freshness, nature, and sustainability. The design prioritizes visual clarity through clean typography, organized sections, and purposeful use of product imagery.
 
 ## Color Selection
 
-**Sophisticated Navy & Clean Neutrals** - Using a refined dark navy/indigo as the primary color (representing trust, sophistication, and premium quality) with clean, bright backgrounds and subtle gradients, creating an elegant, upscale visual identity that feels modern and trustworthy.
+**Fresh Green & Clean Whites** - Using a vibrant, natural green as the primary color (representing freshness, health, and organic quality) with bright white backgrounds and soft gray accents, creating a clean, grocery-store visual identity that feels fresh and trustworthy.
 
-- **Primary Color**: Sophisticated Navy `oklch(0.35 0.08 264)` - Communicates trust, quality, and sophistication; used for primary actions, accents, and brand elements
-- **Secondary Colors**: Crisp White `oklch(1 0 0)` for cards, Near White `oklch(0.99 0.002 264)` for backgrounds, Light Gray `oklch(0.96 0.005 264)` for muted elements
-- **Accent Color**: Same Navy `oklch(0.35 0.08 264)` - Used consistently for CTAs, links, and interactive elements
+- **Primary Color**: Fresh Green `oklch(0.50 0.15 145)` - Communicates freshness, health, and sustainability; used for primary actions, accents, and brand elements
+- **Secondary Colors**: Pure White `oklch(1 0 0)` for cards, Near White `oklch(0.99 0.01 145)` for backgrounds with subtle green tint, Light Gray `oklch(0.97 0.005 145)` for muted elements
+- **Accent Color**: Same Fresh Green `oklch(0.50 0.15 145)` - Used consistently for CTAs, category highlights, and interactive elements
 - **Foreground/Background Pairings**:
-  - Background (Near White `oklch(0.99 0.002 264)`): Dark Navy text `oklch(0.15 0.01 264)` - Ratio 18.2:1 ✓
-  - Card (White `oklch(1 0 0)`): Dark Navy text `oklch(0.15 0.01 264)` - Ratio 19.5:1 ✓
-  - Primary (Navy `oklch(0.35 0.08 264)`): White text `oklch(0.99 0 0)` - Ratio 8.5:1 ✓
-  - Secondary (Light Gray `oklch(0.96 0.005 264)`): Dark Navy text `oklch(0.15 0.01 264)` - Ratio 17.8:1 ✓
-  - Accent (Navy `oklch(0.35 0.08 264)`): White text `oklch(0.99 0 0)` - Ratio 8.5:1 ✓
-  - Muted (Soft Gray `oklch(0.97 0.005 264)`): Medium text `oklch(0.48 0.01 264)` - Ratio 8.2:1 ✓
-  - Destructive (Red `oklch(0.55 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.1:1 ✓
+  - Background (Near White `oklch(0.99 0.01 145)`): Dark text `oklch(0.20 0.02 145)` - Ratio 16.5:1 ✓
+  - Card (White `oklch(1 0 0)`): Dark text `oklch(0.20 0.02 145)` - Ratio 17.8:1 ✓
+  - Primary (Green `oklch(0.50 0.15 145)`): White text `oklch(1 0 0)` - Ratio 7.2:1 ✓
+  - Secondary (Light Gray `oklch(0.97 0.005 145)`): Dark text `oklch(0.20 0.02 145)` - Ratio 16.8:1 ✓
+  - Accent (Green `oklch(0.50 0.15 145)`): White text `oklch(1 0 0)` - Ratio 7.2:1 ✓
+  - Muted (Soft Gray `oklch(0.96 0.01 145)`): Medium text `oklch(0.50 0.02 145)` - Ratio 7.5:1 ✓
+  - Sale (Red `oklch(0.55 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.1:1 ✓
 
 ## Font Selection
 
@@ -142,50 +142,56 @@ Animations should feel refined and purposeful, enhancing the premium feel throug
 ## Component Selection
 
 - **Components**: 
-  - **Navigation**: Clean top bar with logo, shadcn Dropdown Menu for user account, Badge for basket count, backdrop blur effect
-  - **Hero Section**: Large heading with gradient background, badge pill for tagline, dual CTAs (primary + outline)
-  - **Product Display**: shadcn Card with hover lift effects, gradient backgrounds, Badge for 18+ and stock indicators
+  - **Navigation**: Two-tier header with green top bar for promotions, main navigation with integrated search bar, shadcn Dropdown Menu for user account, Badge for basket count
+  - **Hero Section**: Split layout with large heading and emoji illustration, gradient background with organic shapes, single prominent CTA button
+  - **Category Navigation**: Circular category icons with emojis in a horizontal grid, hover effects with ring highlights
+  - **Promotional Banners**: Colorful gradient cards (orange/emerald) with large emoji decorations, contrasting CTA buttons
+  - **Product Display**: shadcn Card with rounded corners (2xl), thick borders, gradient backgrounds, hover scale and shadow effects
+  - **Featured Section**: Grid layout with "Best Sellers" or "Featured Products" heading
   - **Basket/Cart**: shadcn Sheet with enhanced styling, larger product images, grouped controls
-  - **Forms**: shadcn Input, Select for time slots, Calendar (react-day-picker) for date selection, Form with react-hook-form validation
+  - **Forms**: shadcn Input with larger sizing, Select for time slots, Calendar (react-day-picker) for date selection
   - **Checkout Flow**: shadcn Tabs for payment methods, Radio Group for selection, Dialog for confirmation
-  - **Admin Dashboard**: shadcn Sidebar for navigation, Table with sorting/filtering, Charts (recharts) for analytics, Alert for low stock warnings
-  - **Feedback**: sonner Toast for notifications, shadcn Alert for important notices, Progress for loading states
-  - **Data Display**: shadcn Tabs for order status filtering, Accordion for order details, Separator for visual hierarchy
+  - **Admin Dashboard**: shadcn Sidebar for navigation, Table with sorting/filtering, Charts (recharts) for analytics
+  - **Feedback**: sonner Toast for notifications, shadcn Alert for important notices, Badge for sale tags
+  - **Footer Section**: Full-width green footer with centered messaging and CTA
 
 - **Customizations**: 
-  - Hero section with gradient overlays and radial gradient effects
-  - Product cards with square aspect ratio, hover scale effects, and gradient backgrounds
-  - Featured products section showcasing top items
-  - Enhanced cart items with larger thumbnails and bordered quantity controls
-  - Subtle backdrop blur on header for depth
-  - Rounded logo container for brand icon
+  - Hero section with organic gradient overlays using green/accent tints
+  - Circular category selectors (80px) with emoji icons and ring highlights on active state
+  - Product cards with thick 2px borders, rounded-2xl corners, and dramatic hover scale
+  - Promotional banner cards with gradient backgrounds (orange-50 to orange-100, emerald-50 to emerald-100)
+  - Two-tier header with promotional strip and main navigation with integrated search
+  - Large product images with smooth scale transitions
+  - Rounded brand logo with shadow
 
 - **States**: 
-  - Buttons: default (solid primary), hover (subtle shadow + slight scale), active (pressed), disabled (opacity 50% + cursor not-allowed), loading (spinner)
-  - Inputs: default (border-input), focus (ring-2 ring-primary), error (border-destructive + shake), filled (subtle background)
-  - Product Cards: default, hover (lift + scale image + shadow-lg + border color change), out-of-stock (overlay with badge)
+  - Buttons: default (solid green), hover (shadow + scale), active (pressed), disabled (opacity 50%), loading (spinner)
+  - Inputs: default (border-2), focus (ring-2 ring-primary), error (border-destructive), filled (subtle background)
+  - Product Cards: default (border-2), hover (border-primary/40 + shadow-xl + scale-110 on image), out-of-stock (overlay)
+  - Category Circles: default (bg-secondary), hover (bg-primary/5 + shadow), active (bg-primary/10 + ring-2 + text-primary)
   - Order Status: pending (amber), collected (green), cancelled (red) with colored badges
-  - Time Slots: available (clickable card), selected (border-primary bg-primary/10), unavailable (disabled)
+  - Sale Badges: red background with white text in top-right corner
 
 - **Icon Selection**: 
-  - Phosphor icons throughout with duotone weight for emphasis: ShoppingCart (duotone) for cart, Sparkle for badge, ArrowRight for CTAs
-  - Clock for time slots, Calendar for dates, User for account, Plus/Minus (bold) for quantities
-  - ChartBar for analytics, Package for orders, Warning (fill) for age restrictions
-  - CheckCircle for completed, Trash for delete, MagnifyingGlass for search
+  - Phosphor icons with bold weight: ShoppingCart, User, Storefront for brand, Package for products
+  - ArrowRight for CTAs, Plus (bold) for add to cart, MagnifyingGlass for search
+  - Warning (fill) for age restrictions, emojis for categories (🥫🥖🥤🧹🍷🚬💨)
+  - Large decorative emojis in promotional sections (🥕🥗)
 
 - **Spacing**: 
-  - Hero section: py-20 md:py-32 for dramatic vertical space
-  - Section gaps: py-16 md:py-24 (64px → 96px) for generous breathing room
+  - Hero section: py-12 md:py-16 for balanced vertical space
+  - Section gaps: py-12 md:py-16 (48px → 64px) for organized breathing room
   - Container padding: px-4 md:px-6 lg:px-8 (16px → 24px → 32px)
-  - Card padding: p-4 (16px)
-  - Product grid: gap-4 md:gap-6 (16px → 24px)
-  - Form field gaps: gap-4 (16px)
-  - Button padding: px-8 py-3 for hero CTAs (larger hit areas)
+  - Card padding: p-4 (16px) for products, p-8 md:p-10 for promotional cards
+  - Product grid: gap-4 md:gap-5 (16px → 20px)
+  - Category grid: gap-4 md:gap-6 (16px → 24px)
+  - Header height: h-20 for main navigation, h-10 for top promotional bar
 
 - **Mobile**: 
-  - Hero text scales from 4xl → 6xl → 7xl with responsive line height
-  - Navigation remains horizontal with icon buttons on mobile
-  - Product grid: 2 columns (mobile) → 3 (tablet) → 6 (desktop) for featured, 2 → 3 → 4 → 5 → 6 for all products
-  - Basket: Full-width slide-out sheet on all devices
-  - Forms: Single column with full-width inputs, can expand on desktop
-  - Cart items: Horizontal layout maintained, images scale appropriately
+  - Hero adjusts to single column on mobile with centered text
+  - Search bar moves below main navigation on mobile as separate strip
+  - Category circles maintain grid: 4 columns (mobile) → 8 (desktop)
+  - Product grid: 2 columns (mobile) → 3 (tablet) → 4 → 5 (desktop)
+  - Promotional banners stack vertically on mobile
+  - Navigation icons remain accessible, account button hidden on smallest screens
+  - Forms: Single column with full-width inputs
