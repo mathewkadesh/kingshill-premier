@@ -23,45 +23,45 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick }:
   const { user, logout, isAuthenticated } = useAuth()
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-primary shadow-sm">
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-14 items-center justify-between">
           <button 
             onClick={onShopClick}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2 hover:opacity-90 transition-opacity"
           >
-            <Storefront size={28} weight="fill" className="text-primary" />
+            <Storefront size={28} weight="fill" className="text-primary-foreground" />
             <div className="flex flex-col items-start">
-              <h1 className="text-lg font-bold leading-tight text-primary">Kingshill Premier</h1>
-              <span className="text-xs text-muted-foreground">Click & Collect</span>
+              <h1 className="text-base md:text-lg font-bold leading-tight text-primary-foreground">Kingshill Premier</h1>
+              <span className="text-[10px] md:text-xs text-primary-foreground/80">Click & Collect</span>
             </div>
           </button>
 
           <nav className="hidden md:flex items-center gap-6">
             <button 
               onClick={onShopClick}
-              className="text-sm font-medium hover:text-primary transition-colors"
+              className="text-sm font-medium text-primary-foreground/90 hover:text-primary-foreground transition-colors"
             >
               Shop
             </button>
             {isAuthenticated && (
               <button 
                 onClick={onOrdersClick}
-                className="text-sm font-medium hover:text-primary transition-colors"
+                className="text-sm font-medium text-primary-foreground/90 hover:text-primary-foreground transition-colors"
               >
                 My Orders
               </button>
             )}
           </nav>
 
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-3">
             <Button
               variant="ghost"
               size="icon"
-              className="relative"
+              className="relative text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
               onClick={onCartClick}
             >
-              <ShoppingCart size={24} />
+              <ShoppingCart size={22} />
               {itemCount > 0 && (
                 <Badge 
                   className="absolute -right-1 -top-1 h-5 w-5 flex items-center justify-center p-0 bg-accent text-accent-foreground"
@@ -74,8 +74,12 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick }:
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <User size={24} />
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                  >
+                    <User size={22} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -95,7 +99,12 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick }:
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button onClick={onAuthClick} variant="default" size="sm">
+              <Button 
+                onClick={onAuthClick} 
+                variant="secondary"
+                size="sm"
+                className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+              >
                 Sign In
               </Button>
             )}

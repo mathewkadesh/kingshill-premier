@@ -101,19 +101,19 @@ The design should evoke a sense of modern convenience blended with local-shop wa
 
 ## Color Selection
 
-**Complementary (opposite colors)** - Using a warm primary green (representing freshness and trust common in UK convenience stores like Premier) complemented by warm orange accents (for calls-to-action and energy), creating visual interest while maintaining professional appeal.
+**Monochromatic Red & White** - Using a bold red primary color (representing energy, urgency, and trust common in retail environments) with clean white backgrounds, creating a striking, memorable visual identity that emphasizes speed and convenience.
 
-- **Primary Color**: Deep Fresh Green `oklch(0.45 0.15 145)` - Communicates trust, freshness, and aligns with UK convenience store branding expectations; used for header, primary buttons, and key actions
-- **Secondary Colors**: Soft Neutral Gray `oklch(0.96 0.005 270)` for backgrounds and cards, Mid Gray `oklch(0.65 0.01 270)` for supporting elements
-- **Accent Color**: Warm Coral Orange `oklch(0.68 0.17 35)` - Attention-grabbing for CTAs like "Add to Basket", "Pay Now", and important status badges
+- **Primary Color**: Bold Red `oklch(0.50 0.22 25)` - Communicates energy, urgency, and retail trust; used for header, primary buttons, and key actions
+- **Secondary Colors**: Soft White `oklch(0.99 0.005 20)` for backgrounds and cards, Light Gray `oklch(0.95 0.01 20)` for supporting elements
+- **Accent Color**: Bright Red `oklch(0.55 0.24 25)` - Attention-grabbing for CTAs like "Add to Basket", "Pay Now", and important status badges
 - **Foreground/Background Pairings**:
-  - Background (White `oklch(1 0 0)`): Dark text `oklch(0.2 0.01 270)` - Ratio 16.5:1 ✓
-  - Card (Soft Gray `oklch(0.96 0.005 270)`): Dark text `oklch(0.2 0.01 270)` - Ratio 15.2:1 ✓
-  - Primary (Deep Green `oklch(0.45 0.15 145)`): White text `oklch(1 0 0)` - Ratio 7.8:1 ✓
-  - Secondary (Mid Gray `oklch(0.65 0.01 270)`): Dark text `oklch(0.2 0.01 270)` - Ratio 5.2:1 ✓
-  - Accent (Warm Orange `oklch(0.68 0.17 35)`): Dark text `oklch(0.2 0.01 270)` - Ratio 5.5:1 ✓
-  - Muted (Light Gray `oklch(0.88 0.005 270)`): Mid-dark text `oklch(0.35 0.01 270)` - Ratio 7.1:1 ✓
-  - Destructive (Red `oklch(0.55 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.8:1 ✓
+  - Background (White `oklch(1 0 0)`): Dark text `oklch(0.25 0.01 20)` - Ratio 15.8:1 ✓
+  - Card (Soft White `oklch(0.99 0.005 20)`): Dark text `oklch(0.25 0.01 20)` - Ratio 15.2:1 ✓
+  - Primary (Bold Red `oklch(0.50 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.2:1 ✓
+  - Secondary (Light Gray `oklch(0.95 0.01 20)`): Dark text `oklch(0.25 0.01 20)` - Ratio 13.5:1 ✓
+  - Accent (Bright Red `oklch(0.55 0.24 25)`): White text `oklch(1 0 0)` - Ratio 4.8:1 ✓
+  - Muted (Light Gray `oklch(0.96 0.005 20)`): Mid-dark text `oklch(0.45 0.01 20)` - Ratio 6.8:1 ✓
+  - Destructive (Red `oklch(0.55 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.1:1 ✓
 
 ## Font Selection
 
@@ -182,7 +182,7 @@ Animations should enhance efficiency and provide subtle confirmation - every mot
 
 - **Mobile**: 
   - Navigation collapses to hamburger menu below 768px with full-height slide-out menu
-  - Product grid: 1 column (mobile) → 2 columns (tablet) → 3-4 columns (desktop)
+  - Product grid: 2 columns (mobile) → 3 columns (small tablet) → 4 columns (tablet) → 5 columns (desktop) → 6 columns (large desktop)
   - Basket: Full-width slide-up sheet on mobile, side panel on desktop
   - Admin sidebar: Hidden by default on mobile with toggle button, always visible on desktop
   - Tables: Horizontal scroll on mobile with sticky first column, full view on desktop

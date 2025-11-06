@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { CartProvider } from '@/hooks/use-cart'
 import { AuthProvider } from '@/hooks/use-auth'
+import { useInitData } from '@/hooks/use-init-data'
 import { Header } from '@/components/Header'
 import { CartSheet } from '@/components/CartSheet'
 import { AuthDialog } from '@/components/AuthDialog'
@@ -20,6 +21,8 @@ type Page = 'shop' | 'checkout' | 'orders' | 'admin'
 type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock'
 
 function App() {
+  useInitData()
+  
   const [currentPage, setCurrentPage] = useState<Page>('shop')
   const [adminSection, setAdminSection] = useState<AdminSection>('dashboard')
   const [cartSheetOpen, setCartSheetOpen] = useState(false)
