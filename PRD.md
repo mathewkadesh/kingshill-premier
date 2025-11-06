@@ -62,20 +62,34 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Success criteria**: All CRUD operations work, charts display accurate data, orders can be marked as collected/completed, stock updates reflect immediately
 
 ### 8. Order Management & Status Tracking
-- **Functionality**: Order lifecycle (Pending Collection → Collected → Completed/Cancelled), status updates, customer notifications, order history
-- **Purpose**: Provide visibility into order status for both customers and staff, ensure smooth collection process
-- **Trigger**: Order is created after payment, or admin updates status
-- **Progression**: Order placed → Status "Pending Collection" → Customer sees in "My Orders" → Admin sees in "Today's Orders" → Staff marks collected → Status updates → Archive
-- **Success criteria**: Status changes are instant, customers can view order details and receipt, admin can filter by status and date
+- **Functionality**: Order lifecycle (Pending Collection → Collected → Completed/Cancelled), status updates, customer notifications, order history, public order lookup by order number
+- **Purpose**: Provide visibility into order status for both customers and staff, ensure smooth collection process, allow guest customers to track orders without login
+- **Trigger**: Order is created after payment, admin updates status, or customer enters order number in lookup page
+- **Progression**: Order placed → Receive order number via text → Enter order number in "Order Status" page → View real-time status and collection details | Logged-in users: View in "My Orders"
+- **Success criteria**: Order lookup works for any valid order number, status changes are instant, customers can view order details and receipt without login, admin can filter by status and date
 
-### 9. Analytics & Reporting
+### 9. Public Order Status Lookup
+- **Functionality**: Dedicated page where any customer can enter their order number (received via text message) to view order status, collection details, and requirements without needing to log in
+- **Purpose**: Enable guest customers and all shoppers to easily track their orders using only their order number, improving transparency and customer service
+- **Trigger**: Customer clicks "Order Status" in main navigation or header
+- **Progression**: Navigate to Order Status → Enter order number → Search → View complete order details including status, collection time/date, location, items, and total
+- **Success criteria**: Order found instantly by number, displays all relevant information, shows collection countdown timer, ID requirements visible, works without authentication
+
+### 10. About Us & Contact Pages
+- **Functionality**: Rich informational pages with store history, owner information, staff profiles, certifications, contact details including store phone (+44 1453 123 456) and manager phone (+44 7700 900 123), opening hours, location with map integration, and social media links
+- **Purpose**: Build trust and community connection by sharing the store's story (opened 2020 by Rajesh & Priya Patel), showcasing certifications (Food Safety Level 5, Alcohol License, Environmental Certificate, Excellence in Retail Award), introducing the team, and providing multiple contact channels
+- **Trigger**: Customer clicks "About Us" or "Contact" in header promotional bar
+- **Progression**: Click link → View beautifully designed page with sections → Read store history → See team members (6 staff including owners) → View certifications with badges → Access contact information → Return to shop
+- **Success criteria**: Pages load quickly, content is engaging and well-organized, contact information is prominent and clickable (tel: and mailto: links), Google Maps integration works, reflects authentic store personality
+
+### 11. Analytics & Reporting
 - **Functionality**: Revenue charts, top-selling products, order volume trends, peak collection times, category performance
 - **Purpose**: Help store owner make data-driven decisions on inventory, staffing, and promotions
 - **Trigger**: Admin navigates to Reports/Analytics section
 - **Progression**: View reports → Filter by date range → See charts (revenue, products, times) → Export data (future)
 - **Success criteria**: Charts are visually clear, data is accurate, date filtering works, insights are actionable
 
-### 10. Stock Management
+### 12. Stock Management
 - **Functionality**: Real-time stock level tracking, low-stock alerts, bulk editing, product CRUD (add/edit/delete/deactivate)
 - **Purpose**: Prevent overselling, maintain accurate inventory, manage product catalog efficiently
 - **Trigger**: Admin accesses Stock Management or Products section

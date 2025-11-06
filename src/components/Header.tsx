@@ -17,12 +17,15 @@ interface HeaderProps {
   onCartClick: () => void
   onAuthClick: () => void
   onOrdersClick: () => void
+  onMyOrdersClick: () => void
   onShopClick: () => void
+  onAboutClick: () => void
+  onContactClick: () => void
   onSearch?: (query: string) => void
   searchQuery?: string
 }
 
-export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick, onSearch, searchQuery }: HeaderProps) {
+export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClick, onShopClick, onAboutClick, onContactClick, onSearch, searchQuery }: HeaderProps) {
   const { itemCount } = useCart()
   const { user, logout, isAuthenticated } = useAuth()
 
@@ -33,8 +36,8 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick, o
           <div className="flex h-10 items-center justify-between text-xs md:text-sm">
             <span>Welcome to Kingshill Premier - Your Local Click & Collect Store</span>
             <div className="flex items-center gap-4">
-              <button className="hover:underline hidden md:inline">About Us</button>
-              <button className="hover:underline hidden md:inline">Contact</button>
+              <button onClick={onAboutClick} className="hover:underline hidden md:inline">About Us</button>
+              <button onClick={onContactClick} className="hover:underline hidden md:inline">Contact</button>
             </div>
           </div>
         </div>
@@ -126,7 +129,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick, o
                     <p className="text-xs text-muted-foreground">{user?.email}</p>
                   </div>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={onOrdersClick}>
+                  <DropdownMenuItem onClick={onMyOrdersClick}>
                     <Package size={16} className="mr-2" />
                     My Orders
                   </DropdownMenuItem>

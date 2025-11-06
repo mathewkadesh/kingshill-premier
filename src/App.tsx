@@ -10,6 +10,9 @@ import { AuthDialog } from '@/components/AuthDialog'
 import { ProductListingPage } from '@/components/ProductListingPage'
 import { CheckoutPage } from '@/components/CheckoutPage'
 import { MyOrdersPage } from '@/components/MyOrdersPage'
+import { OrderStatusLookupPage } from '@/components/OrderStatusLookupPage'
+import { AboutPage } from '@/components/AboutPage'
+import { ContactPage } from '@/components/ContactPage'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { AdminDashboard } from '@/components/admin/AdminDashboard'
 import { AdminOrders } from '@/components/admin/AdminOrders'
@@ -21,7 +24,7 @@ import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
-type Page = 'shop' | 'checkout' | 'orders' | 'admin'
+type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin'
 type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'theme'
 
 function App() {
@@ -89,8 +92,11 @@ function App() {
           <Header
             onCartClick={() => setCartSheetOpen(true)}
             onAuthClick={() => setAuthDialogOpen(true)}
-            onOrdersClick={() => setCurrentPage('orders')}
+            onOrdersClick={() => setCurrentPage('order-lookup')}
+            onMyOrdersClick={() => setCurrentPage('orders')}
             onShopClick={() => setCurrentPage('shop')}
+            onAboutClick={() => setCurrentPage('about')}
+            onContactClick={() => setCurrentPage('contact')}
             onSearch={setSearchQuery}
             searchQuery={searchQuery}
           />
@@ -105,6 +111,15 @@ function App() {
             )}
             {currentPage === 'orders' && (
               <MyOrdersPage onBackToShop={() => setCurrentPage('shop')} />
+            )}
+            {currentPage === 'order-lookup' && (
+              <OrderStatusLookupPage onBackToShop={() => setCurrentPage('shop')} />
+            )}
+            {currentPage === 'about' && (
+              <AboutPage onBackToShop={() => setCurrentPage('shop')} />
+            )}
+            {currentPage === 'contact' && (
+              <ContactPage onBackToShop={() => setCurrentPage('shop')} />
             )}
           </main>
 
