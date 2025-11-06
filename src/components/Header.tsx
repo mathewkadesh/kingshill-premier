@@ -1,4 +1,4 @@
-import { ShoppingCart, User, SignOut, Storefront, Heart } from '@phosphor-icons/react'
+import { ShoppingCart, User, SignOut, Storefront, Package } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -83,14 +83,13 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick, o
             >
               Shop
             </button>
-            {isAuthenticated && (
-              <button 
-                onClick={onOrdersClick}
-                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-              >
-                My Orders
-              </button>
-            )}
+            <button 
+              onClick={onOrdersClick}
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+            >
+              <Package size={18} weight="bold" />
+              Order Status
+            </button>
           </nav>
 
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -128,6 +127,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick, o
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={onOrdersClick}>
+                    <Package size={16} className="mr-2" />
                     My Orders
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

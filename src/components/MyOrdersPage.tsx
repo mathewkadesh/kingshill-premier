@@ -1,12 +1,13 @@
 import { useMemo } from 'react'
-import { format } from 'date-fns'
+import { format, differenceInMinutes, parseISO } from 'date-fns'
 import { useKV } from '@github/spark/hooks'
-import { Package, Clock, CheckCircle, XCircle, Calendar, Warning } from '@phosphor-icons/react'
+import { Package, Clock, CheckCircle, XCircle, Calendar, Warning, Phone, MapPin, Info } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Progress } from '@/components/ui/progress'
 import { useAuth } from '@/hooks/use-auth'
 import { Order } from '@/lib/types'
 import { formatCurrency, formatDateTime } from '@/lib/cart-utils'
@@ -26,23 +27,32 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   }, [orders, user])
 
+  const guestOrders = useMemo(() => {
+    if (user) return []
+    return (orders || [])
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5)
+  }, [orders, user])
+
+  const displayOrders = user ? myOrders : guestOrders
+
   const getStatusIcon = (status: Order['status']) => {
     switch (status) {
       case 'pending_collection':
-        return <Clock size={20} className="text-warning" />
+        return <Clock size={20} className="text-warning" weight="fill" />
       case 'collected':
-        return <CheckCircle size={20} className="text-success" />
+        return <CheckCircle size={20} className="text-success" weight="fill" />
       case 'completed':
-        return <CheckCircle size={20} className="text-success" />
+        return <CheckCircle size={20} className="text-success" weight="fill" />
       case 'cancelled':
-        return <XCircle size={20} className="text-destructive" />
+        return <XCircle size={20} className="text-destructive" weight="fill" />
     }
   }
 
   const getStatusBadge = (status: Order['status']) => {
     switch (status) {
       case 'pending_collection':
-        return <Badge className="bg-warning text-warning-foreground">Pending Collection</Badge>
+        return <Badge className="bg-warning text-warning-foreground">Ready for Collection</Badge>
       case 'collected':
         return <Badge className="bg-success text-success-foreground">Collected</Badge>
       case 'completed':
@@ -52,17 +62,47 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
     }
   }
 
-  if (!user) {
-    return (
-      <div className="container mx-auto px-4 md:px-6 lg:px-8 py-12 max-w-2xl">
-        <Card>
-          <CardContent className="pt-6 text-center">
-            <p className="text-lg mb-4">Please sign in to view your orders</p>
-            <Button onClick={onBackToShop}>Back to Shop</Button>
-          </CardContent>
-        </Card>
-      </div>
-    )
+  const getStatusDescription = (status: Order['status']) => {
+    switch (status) {
+      case 'pending_collection':
+        return 'Your order is ready and waiting for you to collect'
+      case 'collected':
+        return 'Order has been picked up'
+      case 'completed':
+        return 'Order has been completed'
+      case 'cancelled':
+        return 'This order has been cancelled'
+    }
+  }
+
+  const getOrderProgress = (status: Order['status']) => {
+    switch (status) {
+      case 'pending_collection':
+        return 50
+      case 'collected':
+      case 'completed':
+        return 100
+      case 'cancelled':
+        return 0
+    }
+  }
+
+  const getTimeUntilCollection = (order: Order) => {
+    const collectionDateTime = new Date(`${order.collectionDate} ${order.collectionTime}`)
+    const now = new Date()
+    const minutesDiff = differenceInMinutes(collectionDateTime, now)
+    
+    if (minutesDiff < 0) {
+      return { text: 'Collection time passed', isOverdue: true }
+    } else if (minutesDiff < 60) {
+      return { text: `Collection in ${minutesDiff} minutes`, isOverdue: false, isSoon: true }
+    } else if (minutesDiff < 1440) {
+      const hours = Math.floor(minutesDiff / 60)
+      return { text: `Collection in ${hours} hour${hours > 1 ? 's' : ''}`, isOverdue: false, isSoon: hours < 3 }
+    } else {
+      const days = Math.floor(minutesDiff / 1440)
+      return { text: `Collection in ${days} day${days > 1 ? 's' : ''}`, isOverdue: false, isSoon: false }
+    }
   }
 
   return (
@@ -70,9 +110,12 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
       <div className="max-w-4xl mx-auto">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold mb-2">My Orders</h1>
+            <h1 className="text-3xl font-bold mb-2 flex items-center gap-3">
+              <Package size={32} weight="bold" className="text-primary" />
+              Order Status
+            </h1>
             <p className="text-muted-foreground">
-              View and track your order history
+              {user ? 'Track your orders and view collection details' : 'View recent orders (sign in to see all your orders)'}
             </p>
           </div>
           <Button variant="outline" onClick={onBackToShop}>
@@ -80,7 +123,16 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
           </Button>
         </div>
 
-        {myOrders.length === 0 ? (
+        {!user && (
+          <Alert className="mb-6 border-primary/30 bg-primary/5">
+            <Info size={20} className="text-primary" />
+            <AlertDescription className="ml-2">
+              <strong>Guest Mode:</strong> Sign in to view your complete order history and track all your orders.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {displayOrders.length === 0 ? (
           <Card>
             <CardContent className="pt-6 text-center py-12">
               <Package size={64} className="mx-auto mb-4 text-muted-foreground" />
@@ -93,88 +145,147 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
           </Card>
         ) : (
           <div className="space-y-4">
-            {myOrders.map((order) => (
-              <Card key={order.id}>
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2 mb-2">
-                        {getStatusIcon(order.status)}
-                        Order #{order.orderNumber}
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        Placed {formatDateTime(order.createdAt)}
-                      </p>
-                    </div>
-                    {getStatusBadge(order.status)}
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="flex items-start gap-3">
-                      <Calendar size={20} className="text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Collection Date</p>
+            {displayOrders.map((order) => {
+              const timeInfo = order.status === 'pending_collection' ? getTimeUntilCollection(order) : null
+              
+              return (
+                <Card key={order.id} className={order.status === 'pending_collection' ? 'border-primary/30' : ''}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <CardTitle className="flex items-center gap-2 mb-2">
+                          {getStatusIcon(order.status)}
+                          Order #{order.orderNumber}
+                        </CardTitle>
                         <p className="text-sm text-muted-foreground">
-                          {format(new Date(order.collectionDate), 'd MMM yyyy')}
+                          Placed {formatDateTime(order.createdAt)}
                         </p>
                       </div>
+                      {getStatusBadge(order.status)}
                     </div>
-                    <div className="flex items-start gap-3">
-                      <Clock size={20} className="text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">Collection Time</p>
-                        <p className="text-sm text-muted-foreground">
-                          {order.collectionTime}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
 
-                  {order.requiresIdCheck && (
-                    <Alert className="border-warning bg-warning/10">
-                      <Warning size={18} className="text-warning" />
-                      <AlertDescription className="ml-2 text-sm">
-                        ID verification required at collection
-                      </AlertDescription>
-                    </Alert>
-                  )}
-
-                  <Separator />
-
-                  <div>
-                    <p className="text-sm font-medium mb-3">Order Items</p>
                     <div className="space-y-2">
-                      {order.items.map((item) => (
-                        <div key={item.product.id} className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">
-                            {item.product.name} x {item.quantity}
-                          </span>
-                          <span className="font-medium">
-                            {formatCurrency(item.product.price * item.quantity)}
-                          </span>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{getStatusDescription(order.status)}</span>
+                        <span className="font-medium">{getOrderProgress(order.status)}%</span>
+                      </div>
+                      <Progress value={getOrderProgress(order.status)} className="h-2" />
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {timeInfo && order.status === 'pending_collection' && (
+                      <Alert className={timeInfo.isOverdue ? 'border-destructive bg-destructive/10' : timeInfo.isSoon ? 'border-warning bg-warning/10' : 'border-primary bg-primary/5'}>
+                        <Clock size={18} className={timeInfo.isOverdue ? 'text-destructive' : timeInfo.isSoon ? 'text-warning' : 'text-primary'} />
+                        <AlertDescription className="ml-2 text-sm font-medium">
+                          {timeInfo.text}
+                          {timeInfo.isOverdue && ' - Please collect as soon as possible to avoid fees'}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                        <Calendar size={20} className="text-primary mt-0.5" weight="bold" />
+                        <div>
+                          <p className="text-sm font-medium mb-0.5">Collection Date</p>
+                          <p className="text-sm text-muted-foreground">
+                            {format(new Date(order.collectionDate), 'EEEE, d MMM yyyy')}
+                          </p>
                         </div>
-                      ))}
+                      </div>
+                      <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                        <Clock size={20} className="text-primary mt-0.5" weight="bold" />
+                        <div>
+                          <p className="text-sm font-medium mb-0.5">Collection Time</p>
+                          <p className="text-sm text-muted-foreground">
+                            {order.collectionTime}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <Separator />
+                    <div className="flex items-start gap-3 p-3 bg-card border rounded-lg">
+                      <MapPin size={20} className="text-primary mt-0.5" weight="bold" />
+                      <div>
+                        <p className="text-sm font-medium mb-1">Collection Location</p>
+                        <p className="text-sm text-muted-foreground">
+                          Kingshill Mart<br />
+                          123 Kingshill Avenue<br />
+                          London, UK
+                        </p>
+                      </div>
+                    </div>
 
-                  <div className="flex justify-between items-center">
-                    <div className="text-sm">
-                      <span className="text-muted-foreground">Payment: </span>
-                      <span className="font-medium">{order.paymentMethod}</span>
+                    {order.customerPhone && (
+                      <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                        <Phone size={20} className="text-primary mt-0.5" weight="bold" />
+                        <div>
+                          <p className="text-sm font-medium mb-0.5">Contact Number</p>
+                          <p className="text-sm text-muted-foreground">
+                            {order.customerPhone}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            We'll call if you don't arrive within 1 hour
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {order.requiresIdCheck && (
+                      <Alert className="border-warning bg-warning/10">
+                        <Warning size={18} className="text-warning" />
+                        <AlertDescription className="ml-2 text-sm">
+                          <strong>ID Required:</strong> Please bring valid photo ID (driving licence, passport, or PASS card) for age-restricted items at collection.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    <Separator />
+
+                    <div>
+                      <p className="text-sm font-medium mb-3">Order Items ({order.items.length})</p>
+                      <div className="space-y-2">
+                        {order.items.map((item) => (
+                          <div key={item.product.id} className="flex justify-between text-sm py-2 border-b last:border-0">
+                            <div className="flex-1">
+                              <span className="font-medium">{item.product.name}</span>
+                              <span className="text-muted-foreground"> × {item.quantity}</span>
+                            </div>
+                            <span className="font-medium">
+                              {formatCurrency(item.product.price * item.quantity)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground mb-1">Total Paid</p>
-                      <p className="text-xl font-bold text-primary">
-                        {formatCurrency(order.total)}
-                      </p>
+
+                    <Separator />
+
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                      <div className="text-sm">
+                        <span className="text-muted-foreground">Payment Method: </span>
+                        <span className="font-medium">{order.paymentMethod}</span>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-muted-foreground mb-1">Total Amount</p>
+                        <p className="text-2xl font-bold text-primary">
+                          {formatCurrency(order.total)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+
+                    {order.status === 'pending_collection' && (
+                      <Alert className="border-primary/30 bg-primary/5">
+                        <Info size={18} className="text-primary" />
+                        <AlertDescription className="ml-2 text-sm">
+                          <strong>Collection Reminder:</strong> Late collection (2+ hours) incurs a £1.00 storage fee. Orders not collected by 10:00 PM are cancelled with a £2.50 restocking fee.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </CardContent>
+                </Card>
+              )
+            })}
           </div>
         )}
       </div>
