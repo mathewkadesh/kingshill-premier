@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { format, addDays, setHours, setMinutes, isAfter, isBefore, startOfDay } from 'date-fns'
 import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
+import { Badge } from '@/components/ui/badge'
 import { useCart } from '@/hooks/use-cart'
 import { useAuth } from '@/hooks/use-auth'
 import { useKV } from '@github/spark/hooks'
@@ -21,11 +23,12 @@ interface CheckoutPageProps {
 }
 
 const TIME_SLOTS = [
-  '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-  '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
-  '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
-  '18:00', '18:30', '19:00', '19:30', '20:00'
+  '16:00', '16:30', '17:00', '17:30',
+  '18:00', '18:30', '19:00', '19:30',
+  '20:00', '20:30', '21:00', '21:30', '22:00'
 ]
+
+const MAX_ORDERS_PER_SLOT = 10
 
 export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const { cart, items, clearCart } = useCart()
@@ -38,15 +41,44 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const [selectedTime, setSelectedTime] = useState<string>('')
   const [paymentMethod, setPaymentMethod] = useState<'apple-pay' | 'saved-card' | 'new-card'>('apple-pay')
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null)
+  const [slotCounts, setSlotCounts] = useState<Record<string, number>>({})
   
   const [guestInfo, setGuestInfo] = useState({
     name: '',
     email: ''
   })
 
+  const [cardDetails, setCardDetails] = useState({
+    number: '',
+    name: '',
+    expiry: '',
+    cvv: ''
+  })
+
   const requiresIdCheck = hasAgeRestrictedItems(items)
 
+  useEffect(() => {
+    calculateSlotCounts()
+  }, [orders, selectedDate, collectionType])
+
+  const calculateSlotCounts = () => {
+    const targetDate = format(selectedDate, 'yyyy-MM-dd')
+    const counts: Record<string, number> = {}
+    
+    TIME_SLOTS.forEach(slot => {
+      const count = (orders || []).filter(
+        order => order.collectionDate === targetDate && order.collectionTime === slot
+      ).length
+      counts[slot] = count
+    })
+    
+    setSlotCounts(counts)
+  }
+
   const isTimeSlotAvailable = (time: string) => {
+    const slotCount = slotCounts[time] || 0
+    if (slotCount >= MAX_ORDERS_PER_SLOT) return false
+    
     if (collectionType === 'future') return true
     
     const now = new Date()
@@ -72,6 +104,21 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       return
     }
 
+    if (paymentMethod === 'new-card') {
+      if (!cardDetails.number || !cardDetails.name || !cardDetails.expiry || !cardDetails.cvv) {
+        toast.error('Please fill in all card details')
+        return
+      }
+      if (cardDetails.number.replace(/\s/g, '').length !== 16) {
+        toast.error('Please enter a valid 16-digit card number')
+        return
+      }
+      if (cardDetails.cvv.length !== 3) {
+        toast.error('Please enter a valid 3-digit CVV')
+        return
+      }
+    }
+
     const order: Order = {
       id: generateId(),
       orderNumber: generateOrderNumber(),
@@ -85,7 +132,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       status: 'pending_collection',
       collectionDate: format(selectedDate, 'yyyy-MM-dd'),
       collectionTime: selectedTime,
-      paymentMethod: paymentMethod === 'apple-pay' ? 'Apple Pay' : 'Card',
+      paymentMethod: paymentMethod === 'apple-pay' ? 'Apple Pay' : `Card ending ${cardDetails.number.slice(-4) || '****'}`,
       hasAgeRestricted: requiresIdCheck,
       requiresIdCheck: requiresIdCheck,
       createdAt: new Date().toISOString()
@@ -217,7 +264,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                       Collection Time
                     </CardTitle>
                     <CardDescription>
-                      Choose when you'd like to collect your order
+                      Choose when you'd like to collect your order (4:00 PM - 10:00 PM daily)
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
@@ -250,20 +297,45 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
                     <div>
                       <Label className="mb-3 block">
-                        Select Time Slot {collectionType === 'today' && '(Available times only)'}
+                        Select Time Slot (4PM - 10PM)
                       </Label>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Maximum 10 orders per time slot. Slots remaining shown below.
+                      </p>
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                        {(collectionType === 'today' ? availableTimeSlots : TIME_SLOTS).map((time) => (
-                          <Button
-                            key={time}
-                            variant={selectedTime === time ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setSelectedTime(time)}
-                            className="font-mono"
-                          >
-                            {time}
-                          </Button>
-                        ))}
+                        {TIME_SLOTS.map((time) => {
+                          const slotCount = slotCounts[time] || 0
+                          const remaining = MAX_ORDERS_PER_SLOT - slotCount
+                          const isAvailable = isTimeSlotAvailable(time)
+                          const isFull = slotCount >= MAX_ORDERS_PER_SLOT
+                          
+                          return (
+                            <div key={time} className="relative">
+                              <Button
+                                variant={selectedTime === time ? 'default' : 'outline'}
+                                size="sm"
+                                onClick={() => isAvailable && setSelectedTime(time)}
+                                disabled={!isAvailable}
+                                className="font-mono w-full"
+                              >
+                                {time}
+                              </Button>
+                              {isAvailable && remaining <= 3 && (
+                                <Badge 
+                                  variant={remaining === 0 ? 'destructive' : 'secondary'} 
+                                  className="absolute -top-2 -right-2 text-xs px-1 py-0"
+                                >
+                                  {remaining}
+                                </Badge>
+                              )}
+                              {isFull && (
+                                <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-muted-foreground bg-muted/50 rounded">
+                                  Full
+                                </span>
+                              )}
+                            </div>
+                          )
+                        })}
                       </div>
                     </div>
 
@@ -354,10 +426,70 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                     </RadioGroup>
 
                     {paymentMethod === 'new-card' && (
-                      <div className="space-y-3 p-4 border rounded-lg">
-                        <p className="text-sm text-muted-foreground">
-                          Demo payment - no real card will be charged
-                        </p>
+                      <div className="space-y-4 p-6 border rounded-lg bg-card">
+                        <div className="space-y-2">
+                          <Label htmlFor="card-number">Card Number</Label>
+                          <Input
+                            id="card-number"
+                            placeholder="1234 5678 9012 3456"
+                            value={cardDetails.number}
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/\s/g, '').replace(/\D/g, '')
+                              const formatted = value.match(/.{1,4}/g)?.join(' ') || value
+                              setCardDetails({ ...cardDetails, number: formatted })
+                            }}
+                            maxLength={19}
+                            className="font-mono"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="card-name">Cardholder Name</Label>
+                          <Input
+                            id="card-name"
+                            placeholder="JOHN SMITH"
+                            value={cardDetails.name}
+                            onChange={(e) => setCardDetails({ ...cardDetails, name: e.target.value.toUpperCase() })}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="card-expiry">Expiry Date</Label>
+                            <Input
+                              id="card-expiry"
+                              placeholder="MM/YY"
+                              value={cardDetails.expiry}
+                              onChange={(e) => {
+                                let value = e.target.value.replace(/\D/g, '')
+                                if (value.length >= 2) {
+                                  value = value.slice(0, 2) + '/' + value.slice(2, 4)
+                                }
+                                setCardDetails({ ...cardDetails, expiry: value })
+                              }}
+                              maxLength={5}
+                              className="font-mono"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="card-cvv">CVV</Label>
+                            <Input
+                              id="card-cvv"
+                              placeholder="123"
+                              type="password"
+                              value={cardDetails.cvv}
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, '')
+                                setCardDetails({ ...cardDetails, cvv: value })
+                              }}
+                              maxLength={3}
+                              className="font-mono"
+                            />
+                          </div>
+                        </div>
+                        <Alert className="bg-muted/50">
+                          <AlertDescription className="text-sm">
+                            <strong>Demo Mode:</strong> This is a demonstration. No real payment will be processed.
+                          </AlertDescription>
+                        </Alert>
                       </div>
                     )}
                   </CardContent>
