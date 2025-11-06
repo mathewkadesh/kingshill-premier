@@ -55,8 +55,30 @@ export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
           </div>
         ) : (
           <>
+            <div className="space-y-4 pt-4">
+              <div className="space-y-3 bg-primary/5 border border-primary/20 p-4 rounded-lg">
+                <div className="flex justify-between text-xl font-bold">
+                  <span>Total</span>
+                  <span className="text-primary">{formatCurrency(cart.total)}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  VAT included in all prices
+                </p>
+              </div>
+
+              <Button 
+                onClick={handleCheckout} 
+                className="w-full font-semibold" 
+                size="lg"
+              >
+                Proceed to Payment
+              </Button>
+            </div>
+
+            <Separator className="my-4" />
+
             <ScrollArea className="flex-1 -mx-6 px-6">
-              <div className="space-y-4 py-6">
+              <div className="space-y-4 py-2">
                 {items.map((item) => (
                   <div key={item.product.id} className="flex gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="w-24 h-24 bg-gradient-to-br from-muted to-muted/50 rounded-lg flex-shrink-0 overflow-hidden">
@@ -124,26 +146,6 @@ export function CartSheet({ open, onClose, onCheckout }: CartSheetProps) {
                 ))}
               </div>
             </ScrollArea>
-
-            <div className="space-y-4 pt-6 border-t mt-auto">
-              <div className="space-y-3 bg-muted/30 p-4 rounded-lg">
-                <div className="flex justify-between text-xl font-bold">
-                  <span>Total</span>
-                  <span className="text-primary">{formatCurrency(cart.total)}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  VAT included in all prices
-                </p>
-              </div>
-
-              <Button 
-                onClick={handleCheckout} 
-                className="w-full font-semibold" 
-                size="lg"
-              >
-                Proceed to Checkout
-              </Button>
-            </div>
           </>
         )}
       </SheetContent>
