@@ -150,3 +150,66 @@ export interface EnhancedTheme {
   colors: ThemeColors
   visuals: ThemeVisuals
 }
+
+export type DiscountType = 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping'
+export type PromotionStatus = 'active' | 'scheduled' | 'expired' | 'disabled'
+export type CouponUsageLimit = 'unlimited' | 'once_per_customer' | 'total_limit'
+
+export interface Coupon {
+  id: string
+  code: string
+  description: string
+  discountType: DiscountType
+  discountValue: number
+  minPurchaseAmount?: number
+  maxDiscountAmount?: number
+  applicableCategories?: ProductCategory[]
+  applicableProducts?: string[]
+  usageLimit: CouponUsageLimit
+  totalUsageLimit?: number
+  timesUsed: number
+  startDate: string
+  endDate: string
+  status: PromotionStatus
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SalesCampaign {
+  id: string
+  name: string
+  description: string
+  discountType: DiscountType
+  discountValue: number
+  buyQuantity?: number
+  getQuantity?: number
+  applicableCategories?: ProductCategory[]
+  applicableProducts?: string[]
+  startDate: string
+  endDate: string
+  status: PromotionStatus
+  isActive: boolean
+  priority: number
+  bannerText?: string
+  bannerColor?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PromotionStats {
+  totalCoupons: number
+  activeCoupons: number
+  totalCampaigns: number
+  activeCampaigns: number
+  totalDiscountGiven: number
+  couponsUsedCount: number
+}
+
+export interface DiscountApplication {
+  type: 'coupon' | 'campaign'
+  id: string
+  name: string
+  discountAmount: number
+  appliedTo: string[]
+}
