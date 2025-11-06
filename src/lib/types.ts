@@ -1,0 +1,114 @@
+export interface Product {
+  id: string
+  name: string
+  description: string
+  price: number
+  category: ProductCategory
+  imageUrl?: string
+  stock: number
+  isAgeRestricted: boolean
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export type ProductCategory = 
+  | 'groceries' 
+  | 'bakery' 
+  | 'drinks' 
+  | 'household' 
+  | 'alcohol' 
+  | 'cigarettes' 
+  | 'vapes'
+
+export interface CartItem {
+  product: Product
+  quantity: number
+}
+
+export interface Cart {
+  items: CartItem[]
+  subtotal: number
+  vat: number
+  total: number
+}
+
+export interface User {
+  id: string
+  email: string
+  name: string
+  role: 'customer' | 'admin'
+  savedPaymentMethods: SavedPaymentMethod[]
+  createdAt: string
+}
+
+export interface SavedPaymentMethod {
+  id: string
+  type: 'card' | 'wallet'
+  last4?: string
+  cardBrand?: string
+  isDefault: boolean
+}
+
+export interface CollectionSlot {
+  date: string
+  time: string
+  available: boolean
+}
+
+export interface Order {
+  id: string
+  orderNumber: string
+  customerId?: string
+  customerEmail: string
+  customerName: string
+  items: CartItem[]
+  subtotal: number
+  vat: number
+  total: number
+  status: OrderStatus
+  collectionDate: string
+  collectionTime: string
+  paymentMethod: string
+  hasAgeRestricted: boolean
+  requiresIdCheck: boolean
+  createdAt: string
+  collectedAt?: string
+  notes?: string
+}
+
+export type OrderStatus = 
+  | 'pending_collection' 
+  | 'collected' 
+  | 'completed' 
+  | 'cancelled'
+
+export interface AuthCredentials {
+  email: string
+  password: string
+}
+
+export interface RegisterData extends AuthCredentials {
+  name: string
+}
+
+export interface AuthResponse {
+  token: string
+  user: User
+}
+
+export interface OrderStats {
+  totalOrders: number
+  pendingOrders: number
+  totalRevenue: number
+  todayOrders: number
+}
+
+export interface ProductStats {
+  topProducts: Array<{
+    product: Product
+    quantitySold: number
+    revenue: number
+  }>
+  lowStockProducts: Product[]
+}

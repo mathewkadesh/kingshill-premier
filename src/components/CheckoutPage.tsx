@@ -1,0 +1,427 @@
+import { useState } from 'react'
+import { format, addDays, setHours, setMinutes, isAfter, isBefore, startOfDay } from 'date-fns'
+import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Calendar as CalendarComponent } from '@/components/ui/calendar'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Separator } from '@/components/ui/separator'
+import { useCart } from '@/hooks/use-cart'
+import { useAuth } from '@/hooks/use-auth'
+import { useKV } from '@github/spark/hooks'
+import { formatCurrency, generateOrderNumber, generateId, hasAgeRestrictedItems } from '@/lib/cart-utils'
+import { Order } from '@/lib/types'
+import { toast } from 'sonner'
+
+interface CheckoutPageProps {
+  onComplete: () => void
+  onBack: () => void
+}
+
+const TIME_SLOTS = [
+  '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+  '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+  '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
+  '18:00', '18:30', '19:00', '19:30', '20:00'
+]
+
+export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
+  const { cart, items, clearCart } = useCart()
+  const { user, isAuthenticated } = useAuth()
+  const [orders, setOrders] = useKV<Order[]>('orders', [])
+
+  const [step, setStep] = useState<'collection' | 'payment' | 'confirmation'>('collection')
+  const [collectionType, setCollectionType] = useState<'today' | 'future'>('today')
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date())
+  const [selectedTime, setSelectedTime] = useState<string>('')
+  const [paymentMethod, setPaymentMethod] = useState<'apple-pay' | 'saved-card' | 'new-card'>('apple-pay')
+  const [completedOrder, setCompletedOrder] = useState<Order | null>(null)
+  
+  const [guestInfo, setGuestInfo] = useState({
+    name: '',
+    email: ''
+  })
+
+  const requiresIdCheck = hasAgeRestrictedItems(items)
+
+  const isTimeSlotAvailable = (time: string) => {
+    if (collectionType === 'future') return true
+    
+    const now = new Date()
+    const [hours, minutes] = time.split(':').map(Number)
+    const slotTime = setMinutes(setHours(new Date(), hours), minutes)
+    
+    return isAfter(slotTime, now)
+  }
+
+  const availableTimeSlots = TIME_SLOTS.filter(isTimeSlotAvailable)
+
+  const handleContinueToPayment = () => {
+    if (!selectedTime) {
+      toast.error('Please select a collection time')
+      return
+    }
+    setStep('payment')
+  }
+
+  const handleProcessPayment = () => {
+    if (!isAuthenticated && (!guestInfo.name || !guestInfo.email)) {
+      toast.error('Please provide your name and email')
+      return
+    }
+
+    const order: Order = {
+      id: generateId(),
+      orderNumber: generateOrderNumber(),
+      customerId: user?.id,
+      customerEmail: isAuthenticated && user ? user.email : guestInfo.email,
+      customerName: isAuthenticated && user ? user.name : guestInfo.name,
+      items: items,
+      subtotal: cart.subtotal,
+      vat: cart.vat,
+      total: cart.total,
+      status: 'pending_collection',
+      collectionDate: format(selectedDate, 'yyyy-MM-dd'),
+      collectionTime: selectedTime,
+      paymentMethod: paymentMethod === 'apple-pay' ? 'Apple Pay' : 'Card',
+      hasAgeRestricted: requiresIdCheck,
+      requiresIdCheck: requiresIdCheck,
+      createdAt: new Date().toISOString()
+    }
+
+    setOrders((currentOrders = []) => [...currentOrders, order])
+    setCompletedOrder(order)
+    clearCart()
+    setStep('confirmation')
+    toast.success('Order placed successfully!')
+  }
+
+  const handleFinish = () => {
+    onComplete()
+  }
+
+  if (items.length === 0 && step !== 'confirmation') {
+    return (
+      <div className="container mx-auto px-4 md:px-6 lg:px-8 py-12">
+        <Card>
+          <CardContent className="pt-6 text-center">
+            <p className="text-lg mb-4">Your basket is empty</p>
+            <Button onClick={onBack}>Continue Shopping</Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  if (step === 'confirmation' && completedOrder) {
+    return (
+      <div className="container mx-auto px-4 md:px-6 lg:px-8 py-12 max-w-2xl">
+        <Card>
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 rounded-full bg-success/20 flex items-center justify-center">
+                <CheckCircle size={40} weight="fill" className="text-success" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl">Order Confirmed!</CardTitle>
+            <CardDescription>
+              Thank you for your order. We'll have it ready for collection.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="bg-muted p-4 rounded-lg text-center">
+              <p className="text-sm text-muted-foreground mb-1">Order Number</p>
+              <p className="text-2xl font-bold text-primary">{completedOrder.orderNumber}</p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <Calendar size={24} className="text-primary" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Collection Date</p>
+                  <p className="font-medium">{format(new Date(completedOrder.collectionDate), 'EEEE, d MMMM yyyy')}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Clock size={24} className="text-primary" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Collection Time</p>
+                  <p className="font-medium">{completedOrder.collectionTime}</p>
+                </div>
+              </div>
+            </div>
+
+            {requiresIdCheck && (
+              <Alert className="border-warning bg-warning/10">
+                <Warning size={20} className="text-warning" />
+                <AlertDescription className="ml-2">
+                  <strong>ID Required:</strong> Your order contains age-restricted items. 
+                  Please bring a valid photo ID for verification at collection.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <Separator />
+
+            <div className="space-y-2">
+              <h3 className="font-semibold">Order Summary</h3>
+              {completedOrder.items.map((item) => (
+                <div key={item.product.id} className="flex justify-between text-sm">
+                  <span>{item.product.name} x {item.quantity}</span>
+                  <span>{formatCurrency(item.product.price * item.quantity)}</span>
+                </div>
+              ))}
+              <Separator />
+              <div className="flex justify-between font-bold text-lg">
+                <span>Total Paid</span>
+                <span className="text-primary">{formatCurrency(completedOrder.total)}</span>
+              </div>
+            </div>
+
+            <div className="bg-muted/50 p-4 rounded-lg text-sm space-y-2">
+              <p className="font-medium">Collection Address:</p>
+              <p>Kingshill Premier Store</p>
+              <p>123 Kingshill Avenue</p>
+              <p>London, UK</p>
+            </div>
+
+            <Button onClick={handleFinish} className="w-full" size="lg">
+              Continue Shopping
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold mb-2">Checkout</h1>
+          <p className="text-muted-foreground">
+            {step === 'collection' ? 'Choose your collection time' : 'Complete your payment'}
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            {step === 'collection' && (
+              <>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Calendar size={24} />
+                      Collection Time
+                    </CardTitle>
+                    <CardDescription>
+                      Choose when you'd like to collect your order
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <RadioGroup value={collectionType} onValueChange={(v: any) => setCollectionType(v)}>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="today" id="today" />
+                        <Label htmlFor="today">Collect today</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="future" id="future" />
+                        <Label htmlFor="future">Schedule for another day</Label>
+                      </div>
+                    </RadioGroup>
+
+                    {collectionType === 'future' && (
+                      <div>
+                        <Label className="mb-2 block">Select Date</Label>
+                        <CalendarComponent
+                          mode="single"
+                          selected={selectedDate}
+                          onSelect={(date) => date && setSelectedDate(date)}
+                          disabled={(date) => 
+                            isBefore(startOfDay(date), startOfDay(new Date())) ||
+                            isAfter(date, addDays(new Date(), 14))
+                          }
+                          className="rounded-md border"
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <Label className="mb-3 block">
+                        Select Time Slot {collectionType === 'today' && '(Available times only)'}
+                      </Label>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {(collectionType === 'today' ? availableTimeSlots : TIME_SLOTS).map((time) => (
+                          <Button
+                            key={time}
+                            variant={selectedTime === time ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setSelectedTime(time)}
+                            className="font-mono"
+                          >
+                            {time}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {requiresIdCheck && (
+                      <Alert className="border-warning bg-warning/10">
+                        <Warning size={20} className="text-warning" />
+                        <AlertDescription className="ml-2">
+                          Your basket contains age-restricted items. 
+                          Valid photo ID will be required at collection.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <div className="flex gap-4">
+                  <Button variant="outline" onClick={onBack}>
+                    Back to Basket
+                  </Button>
+                  <Button onClick={handleContinueToPayment} className="flex-1">
+                    Continue to Payment
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {step === 'payment' && (
+              <>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CreditCard size={24} />
+                      Payment Method
+                    </CardTitle>
+                    <CardDescription>
+                      Select how you'd like to pay
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {!isAuthenticated && (
+                      <div className="space-y-3 p-4 bg-muted rounded-lg">
+                        <Label>Guest Checkout</Label>
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            placeholder="Full Name"
+                            value={guestInfo.name}
+                            onChange={(e) => setGuestInfo({ ...guestInfo, name: e.target.value })}
+                            className="w-full px-3 py-2 rounded-md border"
+                            required
+                          />
+                          <input
+                            type="email"
+                            placeholder="Email Address"
+                            value={guestInfo.email}
+                            onChange={(e) => setGuestInfo({ ...guestInfo, email: e.target.value })}
+                            className="w-full px-3 py-2 rounded-md border"
+                            required
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <RadioGroup value={paymentMethod} onValueChange={(v: any) => setPaymentMethod(v)}>
+                      <Card className={paymentMethod === 'apple-pay' ? 'border-primary' : ''}>
+                        <CardContent className="p-4">
+                          <div className="flex items-center space-x-3">
+                            <RadioGroupItem value="apple-pay" id="apple-pay" />
+                            <Label htmlFor="apple-pay" className="flex items-center gap-2 cursor-pointer flex-1">
+                              <AppleLogo size={24} weight="fill" />
+                              <span>Apple Pay</span>
+                            </Label>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className={paymentMethod === 'new-card' ? 'border-primary' : ''}>
+                        <CardContent className="p-4">
+                          <div className="flex items-center space-x-3">
+                            <RadioGroupItem value="new-card" id="new-card" />
+                            <Label htmlFor="new-card" className="flex items-center gap-2 cursor-pointer flex-1">
+                              <CreditCard size={24} />
+                              <span>Debit/Credit Card</span>
+                            </Label>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </RadioGroup>
+
+                    {paymentMethod === 'new-card' && (
+                      <div className="space-y-3 p-4 border rounded-lg">
+                        <p className="text-sm text-muted-foreground">
+                          Demo payment - no real card will be charged
+                        </p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <div className="flex gap-4">
+                  <Button variant="outline" onClick={() => setStep('collection')}>
+                    Back
+                  </Button>
+                  <Button onClick={handleProcessPayment} className="flex-1" size="lg">
+                    Complete Order - {formatCurrency(cart.total)}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="lg:col-span-1">
+            <Card className="sticky top-20">
+              <CardHeader>
+                <CardTitle>Order Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {items.map((item) => (
+                    <div key={item.product.id} className="flex justify-between text-sm">
+                      <span className="flex-1">{item.product.name} x{item.quantity}</span>
+                      <span className="font-medium">{formatCurrency(item.product.price * item.quantity)}</span>
+                    </div>
+                  ))}
+                </div>
+                <Separator />
+                <div className="space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>{formatCurrency(cart.subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>VAT (20%)</span>
+                    <span>{formatCurrency(cart.vat)}</span>
+                  </div>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-lg font-bold">
+                  <span>Total</span>
+                  <span className="text-primary">{formatCurrency(cart.total)}</span>
+                </div>
+
+                {selectedTime && (
+                  <>
+                    <Separator />
+                    <div className="text-sm space-y-1">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Clock size={16} />
+                        <span>Collection: {collectionType === 'today' ? 'Today' : format(selectedDate, 'd MMM yyyy')} at {selectedTime}</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
