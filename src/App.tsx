@@ -19,13 +19,14 @@ import { AdminOrders } from '@/components/admin/AdminOrders'
 import { AdminProducts } from '@/components/admin/AdminProducts'
 import { AdminStock } from '@/components/admin/AdminStock'
 import { AdminTheme } from '@/components/admin/AdminTheme'
+import { AdminReports } from '@/components/admin/AdminReports'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
 type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'theme'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'reports' | 'theme'
 
 function App() {
   useInitData()
@@ -63,6 +64,8 @@ function App() {
         return <AdminProducts />
       case 'stock':
         return <AdminStock />
+      case 'reports':
+        return <AdminReports />
       case 'theme':
         return <AdminTheme />
       default:

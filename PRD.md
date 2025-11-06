@@ -83,11 +83,11 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Success criteria**: Pages load quickly, content is engaging and well-organized, contact information is prominent and clickable (tel: and mailto: links), Google Maps integration works, reflects authentic store personality
 
 ### 11. Analytics & Reporting
-- **Functionality**: Revenue charts, top-selling products, order volume trends, peak collection times, category performance
-- **Purpose**: Help store owner make data-driven decisions on inventory, staffing, and promotions
-- **Trigger**: Admin navigates to Reports/Analytics section
-- **Progression**: View reports → Filter by date range → See charts (revenue, products, times) → Export data (future)
-- **Success criteria**: Charts are visually clear, data is accurate, date filtering works, insights are actionable
+- **Functionality**: Revenue charts, top-selling products, order volume trends, peak collection times, category performance, sales forecasting, date-range filtering, CSV export
+- **Purpose**: Help store owner make data-driven decisions on inventory, staffing, and promotions with predictive insights
+- **Trigger**: Admin navigates to Analytics & Reports section
+- **Progression**: View reports → Filter by date range (Today/Week/Month/Year/Custom) → See charts (revenue trends, order status distribution, top products by revenue, category performance) → View 7-day forecast → Export data to CSV
+- **Success criteria**: Charts are visually clear, data is accurate, date filtering works, insights are actionable, forecast helps predict future sales, CSV export functions properly
 
 ### 12. Stock Management
 - **Functionality**: Real-time stock level tracking, low-stock alerts, bulk editing, product CRUD (add/edit/delete/deactivate)
@@ -95,6 +95,13 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Trigger**: Admin accesses Stock Management or Products section
 - **Progression**: View products → Edit stock level → Save → System prevents orders if out of stock → Low stock warning appears → Restock
 - **Success criteria**: Stock decrements on order placement, "Out of stock" shown to customers, admin gets alerts at threshold
+
+### 13. Seasonal Theme System with Visual Customization
+- **Functionality**: Six seasonal themes (Default, Christmas, Halloween, Valentine's Day, Easter, Summer) with dynamic color schemes, animated background emojis, thematic imagery, and custom color editor for each theme; theme changes apply globally to both customer storefront and admin dashboard
+- **Purpose**: Create engaging, festive shopping experiences that resonate with customers during different seasons and holidays, while allowing store owners to customize colors to match their brand; maintain consistent theming across customer and admin interfaces
+- **Trigger**: Admin navigates to Theme Settings section or customers visit the storefront
+- **Progression**: Admin: View theme gallery → Preview theme with live emojis and colors → Customize theme colors (primary, secondary, accent, background, foreground) → Apply theme → See changes reflected on storefront | Customer: Visit site → Experience active theme with background emojis, custom colors, and seasonal visuals
+- **Success criteria**: Theme changes instantly update colors and visuals across entire site (customer pages and admin), background emojis animate smoothly without performance impact, custom colors override defaults while maintaining accessibility, theme persists across sessions, customers see same theme as set by admin
 
 ## Edge Case Handling
 
