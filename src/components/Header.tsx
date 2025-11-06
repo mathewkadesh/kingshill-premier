@@ -50,7 +50,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onShopClick, o
               <Storefront size={24} weight="bold" className="text-primary-foreground" />
             </div>
             <div className="flex flex-col items-start">
-              <h1 className="text-base md:text-xl font-bold leading-tight text-primary">FreshMart</h1>
+              <h1 className="text-base md:text-xl font-bold leading-tight text-primary">Kingshill Mart</h1>
               <span className="text-xs text-muted-foreground hidden sm:block">Click & Collect</span>
             </div>
           </button>

@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { format, addDays, setHours, setMinutes, isAfter, isBefore, startOfDay } from 'date-fns'
-import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus } from '@phosphor-icons/react'
+import { Calendar, Clock, CreditCard, Warning, AppleLogo, CheckCircle, Plus, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -69,8 +69,20 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       (cartCategories.has(p.category) || p.category === 'drinks' || p.category === 'groceries')
     )
     
-    return available.sort(() => 0.5 - Math.random()).slice(0, 4)
+    return available.sort(() => 0.5 - Math.random()).slice(0, 10)
   }, [items, allProducts])
+
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  
+  const scrollSuggestions = (direction: 'left' | 'right') => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = 300
+      scrollContainerRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      })
+    }
+  }
 
   useEffect(() => {
     calculateSlotCounts()
@@ -385,47 +397,78 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                 {suggestedProducts.length > 0 && (
                   <Card className="border-primary/20 bg-primary/5">
                     <CardHeader>
-                      <CardTitle className="text-lg">People usually add these</CardTitle>
+                      <CardTitle className="text-lg">Frequently Bought Together</CardTitle>
                       <CardDescription>
-                        Popular items that go great with your order
+                        Complete your order with these popular additions
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid grid-cols-2 gap-3">
-                        {suggestedProducts.map((product) => (
-                          <div key={product.id} className="bg-card rounded-lg border p-3 space-y-2">
-                            <div className="aspect-square bg-muted rounded-md flex items-center justify-center overflow-hidden">
-                              {product.imageUrl ? (
-                                <img 
-                                  src={product.imageUrl} 
-                                  alt={product.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <span className="text-3xl">🛒</span>
-                              )}
-                            </div>
-                            <div>
-                              <h4 className="font-medium text-sm leading-tight mb-1 line-clamp-2">
-                                {product.name}
-                              </h4>
-                              <p className="text-sm font-bold text-primary">
-                                {formatCurrency(product.price)}
-                              </p>
-                            </div>
-                            <Button 
-                              size="sm" 
-                              className="w-full"
-                              onClick={() => {
-                                addItem(product, 1)
-                                toast.success(`Added ${product.name} to basket`)
-                              }}
+                      <div className="relative">
+                        <div 
+                          ref={scrollContainerRef}
+                          className="flex gap-3 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory"
+                          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                        >
+                          {suggestedProducts.map((product) => (
+                            <div 
+                              key={product.id} 
+                              className="bg-card rounded-lg border p-3 space-y-2 flex-shrink-0 snap-start"
+                              style={{ width: 'calc(20% - 12px)', minWidth: '140px' }}
                             >
-                              <Plus size={16} className="mr-1" />
-                              Add
+                              <div className="aspect-square bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                                {product.imageUrl ? (
+                                  <img 
+                                    src={product.imageUrl} 
+                                    alt={product.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-3xl">🛒</span>
+                                )}
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-sm leading-tight mb-1 line-clamp-2">
+                                  {product.name}
+                                </h4>
+                                <p className="text-sm font-bold text-primary">
+                                  {formatCurrency(product.price)}
+                                </p>
+                              </div>
+                              <Button 
+                                size="sm" 
+                                className="w-full"
+                                onClick={() => {
+                                  addItem(product, 1)
+                                  toast.success(`Added ${product.name} to basket`)
+                                }}
+                              >
+                                <Plus size={16} className="mr-1" />
+                                Add
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        {suggestedProducts.length > 5 && (
+                          <>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 h-10 w-10 rounded-full shadow-lg bg-background border-2 z-10"
+                              onClick={() => scrollSuggestions('left')}
+                            >
+                              <CaretLeft size={20} weight="bold" />
                             </Button>
-                          </div>
-                        ))}
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 h-10 w-10 rounded-full shadow-lg bg-background border-2 z-10"
+                              onClick={() => scrollSuggestions('right')}
+                            >
+                              <CaretRight size={20} weight="bold" />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
