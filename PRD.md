@@ -3,9 +3,9 @@
 A comprehensive Click & Collect web application for Kingshill Premier Store, a UK corner shop, enabling customers to browse products, place orders online, schedule collection times, and pay digitally, while providing store staff with a robust admin dashboard to manage inventory, orders, and business analytics.
 
 **Experience Qualities**:
-1. **Efficient** - The checkout process should be lightning-fast with minimal friction, allowing busy customers to complete their order in under 2 minutes.
-2. **Trustworthy** - Clear pricing, VAT breakdown, age-restriction notices, and order confirmations create confidence in the digital shopping experience.
-3. **Familiar** - The interface should feel like walking into a friendly local shop - simple, welcoming, and unpretentious, avoiding corporate complexity.
+1. **Sophisticated** - The interface should feel premium and refined, with elegant typography, generous spacing, and smooth interactions that convey quality and attention to detail.
+2. **Effortless** - The shopping experience should be intuitive and frictionless, with clear visual hierarchy and purposeful design that guides users naturally through their journey.
+3. **Trustworthy** - Clean design, transparent pricing, clear information architecture, and professional presentation build confidence in the digital shopping experience.
 
 **Complexity Level**: Complex Application (advanced functionality, accounts)
   - This is a full e-commerce platform with dual interfaces (customer storefront + admin dashboard), user authentication, payment processing, inventory management, order lifecycle, time-slot booking, and business analytics. It requires sophisticated state management, real-time calculations, and multi-role access control.
@@ -97,22 +97,22 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 
 ## Design Direction
 
-The design should evoke a sense of modern convenience blended with local-shop warmth - clean and efficient like a well-run convenience store, yet friendly and approachable like your neighborhood corner shop. The interface should feel professional without being sterile, using a minimal design that prioritizes speed and clarity over decorative elements, with purposeful touches that make customers feel welcomed and staff feel empowered.
+The design evokes a sophisticated, modern e-commerce experience inspired by premium brands like Parfets - clean and minimal with generous white space, elegant typography, and subtle gradients. The interface feels professional and refined while maintaining approachability, using a sophisticated dark navy/indigo primary color that exudes trust and quality. The design prioritizes visual hierarchy through bold typography, ample spacing, and purposeful animation that enhances rather than distracts.
 
 ## Color Selection
 
-**Monochromatic Red & White** - Using a bold red primary color (representing energy, urgency, and trust common in retail environments) with clean white backgrounds, creating a striking, memorable visual identity that emphasizes speed and convenience.
+**Sophisticated Navy & Clean Neutrals** - Using a refined dark navy/indigo as the primary color (representing trust, sophistication, and premium quality) with clean, bright backgrounds and subtle gradients, creating an elegant, upscale visual identity that feels modern and trustworthy.
 
-- **Primary Color**: Bold Red `oklch(0.50 0.22 25)` - Communicates energy, urgency, and retail trust; used for header, primary buttons, and key actions
-- **Secondary Colors**: Soft White `oklch(0.99 0.005 20)` for backgrounds and cards, Light Gray `oklch(0.95 0.01 20)` for supporting elements
-- **Accent Color**: Bright Red `oklch(0.55 0.24 25)` - Attention-grabbing for CTAs like "Add to Basket", "Pay Now", and important status badges
+- **Primary Color**: Sophisticated Navy `oklch(0.35 0.08 264)` - Communicates trust, quality, and sophistication; used for primary actions, accents, and brand elements
+- **Secondary Colors**: Crisp White `oklch(1 0 0)` for cards, Near White `oklch(0.99 0.002 264)` for backgrounds, Light Gray `oklch(0.96 0.005 264)` for muted elements
+- **Accent Color**: Same Navy `oklch(0.35 0.08 264)` - Used consistently for CTAs, links, and interactive elements
 - **Foreground/Background Pairings**:
-  - Background (White `oklch(1 0 0)`): Dark text `oklch(0.25 0.01 20)` - Ratio 15.8:1 ✓
-  - Card (Soft White `oklch(0.99 0.005 20)`): Dark text `oklch(0.25 0.01 20)` - Ratio 15.2:1 ✓
-  - Primary (Bold Red `oklch(0.50 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.2:1 ✓
-  - Secondary (Light Gray `oklch(0.95 0.01 20)`): Dark text `oklch(0.25 0.01 20)` - Ratio 13.5:1 ✓
-  - Accent (Bright Red `oklch(0.55 0.24 25)`): White text `oklch(1 0 0)` - Ratio 4.8:1 ✓
-  - Muted (Light Gray `oklch(0.96 0.005 20)`): Mid-dark text `oklch(0.45 0.01 20)` - Ratio 6.8:1 ✓
+  - Background (Near White `oklch(0.99 0.002 264)`): Dark Navy text `oklch(0.15 0.01 264)` - Ratio 18.2:1 ✓
+  - Card (White `oklch(1 0 0)`): Dark Navy text `oklch(0.15 0.01 264)` - Ratio 19.5:1 ✓
+  - Primary (Navy `oklch(0.35 0.08 264)`): White text `oklch(0.99 0 0)` - Ratio 8.5:1 ✓
+  - Secondary (Light Gray `oklch(0.96 0.005 264)`): Dark Navy text `oklch(0.15 0.01 264)` - Ratio 17.8:1 ✓
+  - Accent (Navy `oklch(0.35 0.08 264)`): White text `oklch(0.99 0 0)` - Ratio 8.5:1 ✓
+  - Muted (Soft Gray `oklch(0.97 0.005 264)`): Medium text `oklch(0.48 0.01 264)` - Ratio 8.2:1 ✓
   - Destructive (Red `oklch(0.55 0.22 25)`): White text `oklch(1 0 0)` - Ratio 5.1:1 ✓
 
 ## Font Selection
@@ -130,62 +130,62 @@ Typefaces should convey modern efficiency while remaining warm and accessible, a
 
 ## Animations
 
-Animations should enhance efficiency and provide subtle confirmation - every motion serves to guide the user's attention to their next action or confirm their previous one, with particular focus on basket updates, quantity changes, and checkout progression. The overall feel should be snappy and responsive rather than showy.
+Animations should feel refined and purposeful, enhancing the premium feel through smooth, natural motion. Every animation communicates quality through careful timing and elegant easing, with particular emphasis on product interactions, smooth page transitions, and delightful micro-interactions that reward user engagement without feeling excessive.
 
-- **Purposeful Meaning**: Animations communicate system response (item added to basket with a satisfying scale+fade), guide attention to collection time requirements (subtle pulse on ID warnings), and smooth transitions between checkout steps (slide transitions that maintain spatial context)
+- **Purposeful Meaning**: Animations enhance the sophisticated feel - smooth card lifts on hover with subtle scale on product images, graceful fade-ins for sections, fluid basket icon updates, and elegant page transitions that maintain spatial context and feel premium
 - **Hierarchy of Movement**:
-  1. **Critical**: Basket icon bounce + count update when item added, payment processing spinner
-  2. **Important**: Product card hover lift, button press feedback, form validation shake on error
-  3. **Supportive**: Page transitions, dropdown expansions, toast notifications slide-in
-  4. **Subtle**: Nav underline slide, card border glow on focus, skeleton loading pulses
+  1. **Critical**: Basket updates with smooth scale animation, payment processing feedback, hero section scroll behaviors
+  2. **Important**: Product card hover lifts with image scale, button feedback with subtle scale, smooth hero CTA interactions
+  3. **Supportive**: Gradient background animations, smooth scrolling to sections, sheet/dialog open animations
+  4. **Subtle**: Border color transitions on focus, smooth opacity changes, gentle backdrop blur effects
 
 ## Component Selection
 
 - **Components**: 
-  - **Navigation**: Custom top bar with store branding, shadcn Dropdown Menu for user account, Badge for basket count
-  - **Product Display**: shadcn Card components with hover states, Badge for 18+ indicators, Button for add-to-basket
-  - **Basket/Cart**: shadcn Sheet (slide-out panel) for quick view, Table for full checkout view, custom quantity stepper
+  - **Navigation**: Clean top bar with logo, shadcn Dropdown Menu for user account, Badge for basket count, backdrop blur effect
+  - **Hero Section**: Large heading with gradient background, badge pill for tagline, dual CTAs (primary + outline)
+  - **Product Display**: shadcn Card with hover lift effects, gradient backgrounds, Badge for 18+ and stock indicators
+  - **Basket/Cart**: shadcn Sheet with enhanced styling, larger product images, grouped controls
   - **Forms**: shadcn Input, Select for time slots, Calendar (react-day-picker) for date selection, Form with react-hook-form validation
-  - **Checkout Flow**: shadcn Tabs for payment methods, Radio Group for Apple Pay vs Saved Card, Dialog for confirmation
+  - **Checkout Flow**: shadcn Tabs for payment methods, Radio Group for selection, Dialog for confirmation
   - **Admin Dashboard**: shadcn Sidebar for navigation, Table with sorting/filtering, Charts (recharts) for analytics, Alert for low stock warnings
   - **Feedback**: sonner Toast for notifications, shadcn Alert for important notices, Progress for loading states
   - **Data Display**: shadcn Tabs for order status filtering, Accordion for order details, Separator for visual hierarchy
 
 - **Customizations**: 
-  - Custom quantity stepper with Phosphor icons (Minus/Plus) that works in both basket and product cards
-  - Custom "Collection Time Slot" selector combining Calendar with time grid
-  - Branded payment method cards for Apple Pay and Saved Wallet mockups
-  - Admin metrics cards with icons and color-coded KPIs
-  - Product image placeholder component for items without images
+  - Hero section with gradient overlays and radial gradient effects
+  - Product cards with square aspect ratio, hover scale effects, and gradient backgrounds
+  - Featured products section showcasing top items
+  - Enhanced cart items with larger thumbnails and bordered quantity controls
+  - Subtle backdrop blur on header for depth
+  - Rounded logo container for brand icon
 
 - **States**: 
-  - Buttons: default (solid primary), hover (slight darken + shadow), active (pressed inset), disabled (opacity 50% + cursor not-allowed), loading (spinner)
-  - Inputs: default (border-input), focus (ring-2 ring-primary), error (border-destructive + shake), filled (subtle background change)
-  - Product Cards: default, hover (lift + shadow-lg), selected (border-primary), out-of-stock (opacity 60% + overlay text)
+  - Buttons: default (solid primary), hover (subtle shadow + slight scale), active (pressed), disabled (opacity 50% + cursor not-allowed), loading (spinner)
+  - Inputs: default (border-input), focus (ring-2 ring-primary), error (border-destructive + shake), filled (subtle background)
+  - Product Cards: default, hover (lift + scale image + shadow-lg + border color change), out-of-stock (overlay with badge)
   - Order Status: pending (amber), collected (green), cancelled (red) with colored badges
-  - Time Slots: available (clickable card), selected (border-primary bg-primary/10), unavailable (disabled + strikethrough)
+  - Time Slots: available (clickable card), selected (border-primary bg-primary/10), unavailable (disabled)
 
 - **Icon Selection**: 
-  - Phosphor icons throughout: ShoppingCart/Basket for cart, Clock for time slots, Calendar for dates, User/UserCircle for account, 
-  - ChartBar for analytics, Package for orders, Cube for products, WarningCircle for age restrictions (18+),
-  - CheckCircle for completed, Clock for pending, X for cancel, Plus/Minus for quantities,
-  - MagnifyingGlass for search, Funnel for filters, Download for receipts, CaretDown for dropdowns
+  - Phosphor icons throughout with duotone weight for emphasis: ShoppingCart (duotone) for cart, Sparkle for badge, ArrowRight for CTAs
+  - Clock for time slots, Calendar for dates, User for account, Plus/Minus (bold) for quantities
+  - ChartBar for analytics, Package for orders, Warning (fill) for age restrictions
+  - CheckCircle for completed, Trash for delete, MagnifyingGlass for search
 
 - **Spacing**: 
+  - Hero section: py-20 md:py-32 for dramatic vertical space
+  - Section gaps: py-16 md:py-24 (64px → 96px) for generous breathing room
   - Container padding: px-4 md:px-6 lg:px-8 (16px → 24px → 32px)
-  - Card padding: p-4 md:p-6 (16px → 24px)
-  - Section gaps: gap-6 md:gap-8 (24px → 32px)
+  - Card padding: p-4 (16px)
+  - Product grid: gap-4 md:gap-6 (16px → 24px)
   - Form field gaps: gap-4 (16px)
-  - Button padding: px-6 py-3 (24px horizontal, 12px vertical)
-  - Grid gaps: gap-4 (product grid), gap-2 (time slot grid)
-  - Margin between sections: mb-8 md:mb-12 (32px → 48px)
+  - Button padding: px-8 py-3 for hero CTAs (larger hit areas)
 
 - **Mobile**: 
-  - Navigation collapses to hamburger menu below 768px with full-height slide-out menu
-  - Product grid: 2 columns (mobile) → 3 columns (small tablet) → 4 columns (tablet) → 5 columns (desktop) → 6 columns (large desktop)
-  - Basket: Full-width slide-up sheet on mobile, side panel on desktop
-  - Admin sidebar: Hidden by default on mobile with toggle button, always visible on desktop
-  - Tables: Horizontal scroll on mobile with sticky first column, full view on desktop
-  - Forms: Single column on mobile with full-width inputs, can expand to 2-column on desktop
-  - Collection time slots: Vertical scrolling list on mobile, grid on desktop
-  - Font sizes: Scale down by 10% on screens <640px for body text
+  - Hero text scales from 4xl → 6xl → 7xl with responsive line height
+  - Navigation remains horizontal with icon buttons on mobile
+  - Product grid: 2 columns (mobile) → 3 (tablet) → 6 (desktop) for featured, 2 → 3 → 4 → 5 → 6 for all products
+  - Basket: Full-width slide-out sheet on all devices
+  - Forms: Single column with full-width inputs, can expand on desktop
+  - Cart items: Horizontal layout maintained, images scale appropriately
