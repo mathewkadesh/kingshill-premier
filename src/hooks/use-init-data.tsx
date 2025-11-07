@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Product } from '@/lib/types'
+import { Product, PromotionalBanner } from '@/lib/types'
 import { generateId } from '@/lib/cart-utils'
 
 const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
@@ -13,6 +13,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 24,
     isAgeRestricted: false,
     isActive: true,
+    tags: ['Fresh', 'Best Deal'],
+    section: ['popular', 'daily_deals'],
   },
   {
     name: 'White Bread',
@@ -23,6 +25,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 15,
     isAgeRestricted: false,
     isActive: true,
+    tags: ['Today Deal'],
+    section: ['daily_deals'],
   },
   {
     name: 'Coca-Cola 2L',
@@ -33,6 +37,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 30,
     isAgeRestricted: false,
     isActive: true,
+    tags: ['Hot'],
+    section: ['best_sellers', 'featured'],
   },
   {
     name: 'Kitchen Roll',
@@ -43,6 +49,7 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 18,
     isAgeRestricted: false,
     isActive: true,
+    section: ['popular'],
   },
   {
     name: 'Corona Beer 6-Pack',
@@ -53,6 +60,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 12,
     isAgeRestricted: true,
     isActive: true,
+    tags: ['Sale'],
+    section: ['featured'],
   },
   {
     name: 'Free Range Eggs x6',
@@ -63,6 +72,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 20,
     isAgeRestricted: false,
     isActive: true,
+    tags: ['Organic', 'New'],
+    section: ['popular', 'featured'],
   },
   {
     name: 'Croissants x4',
@@ -73,6 +84,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 8,
     isAgeRestricted: false,
     isActive: true,
+    tags: ['Fresh'],
+    section: ['best_sellers'],
   },
   {
     name: 'Orange Juice 1L',
@@ -83,6 +96,8 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 16,
     isAgeRestricted: false,
     isActive: true,
+    tags: ['Fresh'],
+    section: ['popular'],
   },
   {
     name: 'Toilet Tissue 9-Pack',
@@ -93,6 +108,7 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
     stock: 22,
     isAgeRestricted: false,
     isActive: true,
+    section: ['best_sellers'],
   },
   {
     name: 'Marlboro Red',
@@ -306,8 +322,45 @@ const SAMPLE_PRODUCTS: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>[] = [
   },
 ]
 
+const SAMPLE_BANNERS: Omit<PromotionalBanner, 'id' | 'createdAt' | 'updatedAt'>[] = [
+  {
+    title: 'Discover the Freshest Picks at Kingshill Mart!',
+    subtitle: 'Farm-to-Table Vegetables & Fruits, Click & Collect Today',
+    ctaText: 'Shop Now',
+    ctaLink: '#products',
+    imageUrl: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&h=600&fit=crop',
+    backgroundColor: '#10b981',
+    textColor: '#ffffff',
+    order: 0,
+    isActive: true,
+  },
+  {
+    title: 'Save Big on Fresh Produce',
+    subtitle: 'Get up to 40% off on selected fruits and vegetables this week',
+    ctaText: 'View Deals',
+    ctaLink: '#products',
+    imageUrl: 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=1920&h=600&fit=crop',
+    backgroundColor: '#f97316',
+    textColor: '#ffffff',
+    order: 1,
+    isActive: true,
+  },
+  {
+    title: 'Power Up with Nature\'s Goodness',
+    subtitle: 'Organic options available. Boost your health with our premium selection',
+    ctaText: 'Browse Collection',
+    ctaLink: '#products',
+    imageUrl: 'https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=1920&h=600&fit=crop',
+    backgroundColor: '#059669',
+    textColor: '#ffffff',
+    order: 2,
+    isActive: true,
+  },
+]
+
 export function useInitData() {
   const [products, setProducts] = useKV<Product[]>('products', [])
+  const [banners, setBanners] = useKV<PromotionalBanner[]>('promotional-banners', [])
 
   useEffect(() => {
     if (!products || products.length === 0) {
@@ -319,6 +372,17 @@ export function useInitData() {
         updatedAt: now,
       }))
       setProducts(initialProducts)
+    }
+
+    if (!banners || banners.length === 0) {
+      const now = new Date().toISOString()
+      const initialBanners: PromotionalBanner[] = SAMPLE_BANNERS.map(b => ({
+        ...b,
+        id: generateId(),
+        createdAt: now,
+        updatedAt: now,
+      }))
+      setBanners(initialBanners)
     }
   }, [])
 }

@@ -8,7 +8,8 @@ import {
   X,
   Palette,
   ChartLine,
-  Tag
+  Tag,
+  ImageSquare
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -27,6 +28,7 @@ const MENU_ITEMS = [
   { id: 'orders', label: 'Orders', icon: ShoppingCart },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'stock', label: 'Stock Management', icon: Cube },
+  { id: 'banners', label: 'Banner Management', icon: ImageSquare },
   { id: 'promotions', label: 'Promotions & Discounts', icon: Tag },
   { id: 'reports', label: 'Analytics & Reports', icon: ChartLine },
   { id: 'theme', label: 'Theme Settings', icon: Palette },

@@ -1,4 +1,4 @@
-import { Plus, Warning } from '@phosphor-icons/react'
+import { Plus, Warning, Sparkle } from '@phosphor-icons/react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -9,6 +9,16 @@ import { toast } from 'sonner'
 
 interface ProductCardProps {
   product: Product
+}
+
+const TAG_STYLES: Record<string, { bg: string; text: string; icon?: string }> = {
+  'Today Deal': { bg: 'bg-success', text: 'text-success-foreground', icon: '🔥' },
+  'Best Deal': { bg: 'bg-sale', text: 'text-sale-foreground', icon: '⚡' },
+  'Hot': { bg: 'bg-destructive', text: 'text-destructive-foreground', icon: '🌶️' },
+  'New': { bg: 'bg-primary', text: 'text-primary-foreground', icon: '✨' },
+  'Sale': { bg: 'bg-warning', text: 'text-warning-foreground', icon: '💰' },
+  'Organic': { bg: 'bg-success', text: 'text-success-foreground', icon: '🌿' },
+  'Fresh': { bg: 'bg-primary', text: 'text-primary-foreground', icon: '🍃' },
 }
 
 export function ProductCard({ product }: ProductCardProps) {
@@ -23,6 +33,9 @@ export function ProductCard({ product }: ProductCardProps) {
     toast.success(`${product.name} added to basket`)
   }
 
+  const primaryTag = product.tags?.[0]
+  const tagStyle = primaryTag ? TAG_STYLES[primaryTag] : null
+
   return (
     <Card className="group overflow-hidden border-2 border-border hover:border-primary/40 hover:shadow-xl transition-all duration-300 bg-card rounded-2xl">
       <div className="aspect-square bg-gradient-to-br from-secondary to-muted/50 relative overflow-hidden">
@@ -36,6 +49,15 @@ export function ProductCard({ product }: ProductCardProps) {
           <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-secondary">
             <div className="text-6xl opacity-30">🛒</div>
           </div>
+        )}
+        
+        {primaryTag && tagStyle && (
+          <Badge 
+            className={`absolute top-3 left-3 ${tagStyle.bg} ${tagStyle.text} text-xs px-2.5 py-1 shadow-lg rounded-lg font-bold border-0`}
+          >
+            {tagStyle.icon && <span className="mr-1">{tagStyle.icon}</span>}
+            {primaryTag}
+          </Badge>
         )}
         
         {product.isAgeRestricted && (
@@ -55,7 +77,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
         
-        {product.stock > 0 && product.stock <= 10 && (
+        {product.stock > 0 && product.stock <= 10 && !primaryTag && (
           <div className="absolute top-3 left-3">
             <Badge className="text-xs px-2.5 py-1 bg-warning/90 text-warning-foreground border-0 shadow-lg rounded-lg font-semibold">
               Only {product.stock} left

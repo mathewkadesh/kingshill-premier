@@ -1,7 +1,9 @@
 import { useState, useMemo, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Product, ProductCategory, SalesCampaign } from '@/lib/types'
+import { Product, ProductCategory, SalesCampaign, PromotionalBanner } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
+import { ProductSection } from '@/components/ProductSection'
+import { BannerCarousel } from '@/components/BannerCarousel'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, ShoppingBag, Package, Sparkle } from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
@@ -24,6 +26,7 @@ interface ProductListingPageProps {
 export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps) {
   const [products] = useKV<Product[]>('products', [])
   const [campaigns] = useKV<SalesCampaign[]>('sales-campaigns', [])
+  const [banners] = useKV<PromotionalBanner[]>('promotional-banners', [])
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'all'>('all')
   const productsRef = useRef<HTMLDivElement>(null)
 
@@ -58,8 +61,28 @@ export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps
     return filtered.filter(p => p.isActive)
   }, [products, selectedCategory, searchQuery])
 
+  const popularProducts = useMemo(() => {
+    return (products || [])
+      .filter(p => p.isActive && p.section?.includes('popular'))
+      .slice(0, 10)
+  }, [products])
+
+  const bestSellers = useMemo(() => {
+    return (products || [])
+      .filter(p => p.isActive && p.section?.includes('best_sellers'))
+      .slice(0, 10)
+  }, [products])
+
+  const dailyDeals = useMemo(() => {
+    return (products || [])
+      .filter(p => p.isActive && p.section?.includes('daily_deals'))
+      .slice(0, 10)
+  }, [products])
+
   const featuredProducts = useMemo(() => {
-    return (products || []).filter(p => p.isActive).slice(0, 5)
+    return (products || [])
+      .filter(p => p.isActive && p.section?.includes('featured'))
+      .slice(0, 5)
   }, [products])
 
   const scrollToProducts = () => {
@@ -68,44 +91,52 @@ export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="relative bg-gradient-to-br from-primary/10 via-background to-background overflow-hidden border-b border-border">
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-10 right-10 w-64 h-64 bg-primary rounded-full blur-3xl"></div>
-          <div className="absolute bottom-10 left-10 w-96 h-96 bg-accent rounded-full blur-3xl"></div>
-        </div>
-        
-        <div className="container mx-auto px-4 md:px-6 lg:px-8 py-12 md:py-16 relative">
-          <div className="grid md:grid-cols-2 gap-8 items-center">
-            <div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 leading-tight">
-                Fresh Groceries
-                <br />
-                <span className="text-primary">Delivered to Your Door</span>
-              </h1>
+      <section className="py-6 md:py-8 bg-background">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          {banners && banners.length > 0 ? (
+            <BannerCarousel 
+              banners={banners} 
+              autoPlayInterval={5000}
+              onBannerClick={(banner) => {
+                if (banner.ctaLink) {
+                  const element = document.querySelector(banner.ctaLink)
+                  if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' })
+                  }
+                }
+              }}
+            />
+          ) : (
+            <Card className="relative overflow-hidden border-2 h-[300px] md:h-[400px] bg-gradient-to-br from-primary/10 via-background to-background">
+              <div className="absolute inset-0 opacity-5">
+                <div className="absolute top-10 right-10 w-64 h-64 bg-primary rounded-full blur-3xl"></div>
+                <div className="absolute bottom-10 left-10 w-96 h-96 bg-accent rounded-full blur-3xl"></div>
+              </div>
               
-              <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-xl leading-relaxed">
-                Enjoy farm-fresh quality, affordable prices, and doorstep delivery without the hassle.
-              </p>
-              
-              <Button 
-                size="lg" 
-                className="text-base h-12 px-8 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-shadow"
-                onClick={scrollToProducts}
-              >
-                Shop Now
-                <ArrowRight size={20} className="ml-2" weight="bold" />
-              </Button>
-            </div>
-            
-            <div className="hidden md:flex items-center justify-center">
-              <div className="relative w-full max-w-md aspect-square">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-3xl"></div>
-                <div className="absolute inset-4 flex items-center justify-center text-8xl">
-                  🥗
+              <div className="relative h-full flex flex-col justify-center px-8 md:px-12 lg:px-16">
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 leading-tight">
+                  Fresh Groceries
+                  <br />
+                  <span className="text-primary">Click & Collect</span>
+                </h1>
+                
+                <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-xl leading-relaxed">
+                  Enjoy farm-fresh quality, affordable prices, and convenient collection.
+                </p>
+                
+                <div>
+                  <Button 
+                    size="lg" 
+                    className="text-base h-12 px-8 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-shadow"
+                    onClick={scrollToProducts}
+                  >
+                    Shop Now
+                    <ArrowRight size={20} className="ml-2" weight="bold" />
+                  </Button>
                 </div>
               </div>
-            </div>
-          </div>
+            </Card>
+          )}
         </div>
       </section>
 
@@ -170,20 +201,65 @@ export function ProductListingPage({ searchQuery = '' }: ProductListingPageProps
       </section>
 
       {featuredProducts.length > 0 && (
-        <section className="py-12 md:py-16 bg-background">
+        <section className="py-8 md:py-12 bg-background">
           <div className="container mx-auto px-4 md:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="text-2xl md:text-3xl font-bold mb-2">Featured Products</h2>
-                <p className="text-muted-foreground">Check out our top picks for you</p>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <ProductSection
+              title="Featured Products"
+              description="Hand-picked items just for you"
+              products={featuredProducts}
+              sectionType="featured"
+              maxProducts={5}
+              columns={5}
+              onViewAll={scrollToProducts}
+            />
+          </div>
+        </section>
+      )}
+
+      {dailyDeals.length > 0 && (
+        <section className="py-8 md:py-12 bg-card border-y border-border">
+          <div className="container mx-auto px-4 md:px-6 lg:px-8">
+            <ProductSection
+              title="Daily Best Sales"
+              description="Amazing deals you don't want to miss"
+              products={dailyDeals}
+              sectionType="daily_deals"
+              maxProducts={10}
+              columns={5}
+              onViewAll={scrollToProducts}
+            />
+          </div>
+        </section>
+      )}
+
+      {popularProducts.length > 0 && (
+        <section className="py-8 md:py-12 bg-background">
+          <div className="container mx-auto px-4 md:px-6 lg:px-8">
+            <ProductSection
+              title="Popular Products"
+              description="Customer favorites this week"
+              products={popularProducts}
+              sectionType="popular"
+              maxProducts={10}
+              columns={5}
+              onViewAll={scrollToProducts}
+            />
+          </div>
+        </section>
+      )}
+
+      {bestSellers.length > 0 && (
+        <section className="py-8 md:py-12 bg-card border-y border-border">
+          <div className="container mx-auto px-4 md:px-6 lg:px-8">
+            <ProductSection
+              title="Best Sellers"
+              description="Top picks from our store"
+              products={bestSellers}
+              sectionType="best_sellers"
+              maxProducts={10}
+              columns={5}
+              onViewAll={scrollToProducts}
+            />
           </div>
         </section>
       )}

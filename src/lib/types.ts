@@ -8,6 +8,8 @@ export interface Product {
   stock: number
   isAgeRestricted: boolean
   isActive: boolean
+  tags?: string[]
+  section?: ProductSectionType[]
   createdAt: string
   updatedAt: string
 }
@@ -213,3 +215,35 @@ export interface DiscountApplication {
   discountAmount: number
   appliedTo: string[]
 }
+
+export interface PromotionalBanner {
+  id: string
+  title: string
+  subtitle?: string
+  ctaText?: string
+  ctaLink?: string
+  imageUrl: string
+  backgroundColor?: string
+  textColor?: string
+  order: number
+  isActive: boolean
+  startDate?: string
+  endDate?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProductTag {
+  id: string
+  name: string
+  color: string
+  backgroundColor: string
+  icon?: string
+}
+
+export type ProductSectionType = 
+  | 'popular' 
+  | 'best_sellers' 
+  | 'daily_deals'
+  | 'new_arrivals'
+  | 'featured'
