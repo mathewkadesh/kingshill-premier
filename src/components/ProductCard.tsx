@@ -2,27 +2,19 @@ import { Plus, Warning, Sparkle } from '@phosphor-icons/react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Product } from '@/lib/types'
+import { Product, ProductTag } from '@/lib/types'
 import { formatCurrency } from '@/lib/cart-utils'
 import { useCart } from '@/hooks/use-cart'
+import { useKV } from '@github/spark/hooks'
 import { toast } from 'sonner'
 
 interface ProductCardProps {
   product: Product
 }
 
-const TAG_STYLES: Record<string, { bg: string; text: string; icon?: string }> = {
-  'Today Deal': { bg: 'bg-success', text: 'text-success-foreground', icon: '🔥' },
-  'Best Deal': { bg: 'bg-sale', text: 'text-sale-foreground', icon: '⚡' },
-  'Hot': { bg: 'bg-destructive', text: 'text-destructive-foreground', icon: '🌶️' },
-  'New': { bg: 'bg-primary', text: 'text-primary-foreground', icon: '✨' },
-  'Sale': { bg: 'bg-warning', text: 'text-warning-foreground', icon: '💰' },
-  'Organic': { bg: 'bg-success', text: 'text-success-foreground', icon: '🌿' },
-  'Fresh': { bg: 'bg-primary', text: 'text-primary-foreground', icon: '🍃' },
-}
-
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart()
+  const [tags] = useKV<ProductTag[]>('product-tags', [])
 
   const handleAddToCart = () => {
     if (product.stock <= 0) {
@@ -33,8 +25,8 @@ export function ProductCard({ product }: ProductCardProps) {
     toast.success(`${product.name} added to basket`)
   }
 
-  const primaryTag = product.tags?.[0]
-  const tagStyle = primaryTag ? TAG_STYLES[primaryTag] : null
+  const productTags = (tags || []).filter(tag => product.tags?.includes(tag.id))
+  const primaryTag = productTags[0]
 
   return (
     <Card className="group overflow-hidden border-2 border-border hover:border-primary/40 hover:shadow-xl transition-all duration-300 bg-card rounded-2xl">
@@ -51,12 +43,16 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
         
-        {primaryTag && tagStyle && (
+        {primaryTag && (
           <Badge 
-            className={`absolute top-3 left-3 ${tagStyle.bg} ${tagStyle.text} text-xs px-2.5 py-1 shadow-lg rounded-lg font-bold border-0`}
+            className="absolute top-3 left-3 text-xs px-2.5 py-1 shadow-lg rounded-lg font-bold border-0"
+            style={{
+              backgroundColor: primaryTag.backgroundColor,
+              color: primaryTag.color,
+            }}
           >
-            {tagStyle.icon && <span className="mr-1">{tagStyle.icon}</span>}
-            {primaryTag}
+            {primaryTag.icon && <span className="mr-1">{primaryTag.icon}</span>}
+            {primaryTag.name}
           </Badge>
         )}
         

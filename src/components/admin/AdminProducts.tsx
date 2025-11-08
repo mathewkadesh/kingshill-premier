@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Plus, Pencil, Trash, Warning } from '@phosphor-icons/react'
+import { Plus, Pencil, Trash, Warning, Tag as TagIcon, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
   SelectContent,
@@ -30,7 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
-import { Product, ProductCategory } from '@/lib/types'
+import { Product, ProductCategory, ProductTag, ProductSectionType } from '@/lib/types'
 import { formatCurrency, isAgeRestrictedCategory, generateId } from '@/lib/cart-utils'
 import { toast } from 'sonner'
 
@@ -44,8 +45,17 @@ const CATEGORIES: { value: ProductCategory; label: string }[] = [
   { value: 'vapes', label: 'Vapes (18+)' },
 ]
 
+const PRODUCT_SECTIONS: { value: ProductSectionType; label: string; icon: string }[] = [
+  { value: 'popular', label: 'Popular Products', icon: '🔥' },
+  { value: 'best_sellers', label: 'Best Sellers', icon: '⭐' },
+  { value: 'daily_deals', label: 'Daily Best Deals', icon: '💰' },
+  { value: 'new_arrivals', label: 'New Arrivals', icon: '✨' },
+  { value: 'featured', label: 'Featured', icon: '👑' },
+]
+
 export function AdminProducts() {
   const [products, setProducts] = useKV<Product[]>('products', [])
+  const [tags] = useKV<ProductTag[]>('product-tags', [])
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   
@@ -57,6 +67,8 @@ export function AdminProducts() {
     stock: 0,
     isAgeRestricted: false,
     isActive: true,
+    tags: [],
+    section: [],
   })
 
   const handleOpenDialog = (product?: Product) => {
@@ -73,6 +85,8 @@ export function AdminProducts() {
         stock: 0,
         isAgeRestricted: false,
         isActive: true,
+        tags: [],
+        section: [],
       })
     }
     setIsDialogOpen(true)
@@ -84,6 +98,22 @@ export function AdminProducts() {
       category,
       isAgeRestricted: isAgeRestrictedCategory(category)
     })
+  }
+
+  const handleToggleTag = (tagId: string) => {
+    const currentTags = formData.tags || []
+    const newTags = currentTags.includes(tagId)
+      ? currentTags.filter(id => id !== tagId)
+      : [...currentTags, tagId]
+    setFormData({ ...formData, tags: newTags })
+  }
+
+  const handleToggleSection = (section: ProductSectionType) => {
+    const currentSections = formData.section || []
+    const newSections = currentSections.includes(section)
+      ? currentSections.filter(s => s !== section)
+      : [...currentSections, section]
+    setFormData({ ...formData, section: newSections })
   }
 
   const handleSave = () => {
@@ -158,6 +188,7 @@ export function AdminProducts() {
               <TableHead>Category</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Stock</TableHead>
+              <TableHead>Tags & Sections</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
@@ -165,12 +196,15 @@ export function AdminProducts() {
           <TableBody>
             {(products || []).length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                   No products yet. Add your first product to get started.
                 </TableCell>
               </TableRow>
             ) : (
-              (products || []).map((product) => (
+              (products || []).map((product) => {
+                const productTags = (tags || []).filter(tag => product.tags?.includes(tag.id))
+                
+                return (
                 <TableRow key={product.id}>
                   <TableCell>
                     <div>
@@ -198,6 +232,47 @@ export function AdminProducts() {
                     <span className={product.stock <= 10 ? 'text-warning font-medium' : ''}>
                       {product.stock}
                     </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-2">
+                      {productTags.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {productTags.map(tag => (
+                            <Badge
+                              key={tag.id}
+                              style={{
+                                backgroundColor: tag.backgroundColor,
+                                color: tag.color,
+                              }}
+                              className="text-xs"
+                            >
+                              {tag.icon && <span className="mr-0.5">{tag.icon}</span>}
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      {product.section && product.section.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {product.section.map(section => {
+                            const sectionInfo = PRODUCT_SECTIONS.find(s => s.value === section)
+                            return (
+                              <Badge
+                                key={section}
+                                variant="outline"
+                                className="text-xs"
+                              >
+                                {sectionInfo?.icon && <span className="mr-0.5">{sectionInfo.icon}</span>}
+                                {sectionInfo?.label || section}
+                              </Badge>
+                            )
+                          })}
+                        </div>
+                      )}
+                      {(!productTags.length && (!product.section || !product.section.length)) && (
+                        <span className="text-xs text-muted-foreground">None</span>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -229,7 +304,7 @@ export function AdminProducts() {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))
+              )})
             )}
           </TableBody>
         </Table>
@@ -319,6 +394,66 @@ export function AdminProducts() {
                 onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
               />
               <Label htmlFor="active">Product is active and visible to customers</Label>
+            </div>
+
+            <div className="space-y-3 border-t pt-4">
+              <div className="flex items-center gap-2">
+                <TagIcon size={20} className="text-primary" />
+                <Label>Product Tags</Label>
+              </div>
+              {(tags || []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No tags available. Create tags in the Tags section first.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {(tags || []).map((tag) => (
+                    <div key={tag.id} className="flex items-center gap-2">
+                      <Checkbox
+                        id={`tag-${tag.id}`}
+                        checked={(formData.tags || []).includes(tag.id)}
+                        onCheckedChange={() => handleToggleTag(tag.id)}
+                      />
+                      <Label htmlFor={`tag-${tag.id}`} className="cursor-pointer">
+                        <Badge
+                          style={{
+                            backgroundColor: tag.backgroundColor,
+                            color: tag.color,
+                          }}
+                        >
+                          {tag.icon && <span className="mr-1">{tag.icon}</span>}
+                          {tag.name}
+                        </Badge>
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3 border-t pt-4">
+              <div className="flex items-center gap-2">
+                <Sparkle size={20} className="text-primary" />
+                <Label>Product Sections</Label>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Display this product in special sections on the homepage
+              </p>
+              <div className="space-y-2">
+                {PRODUCT_SECTIONS.map((section) => (
+                  <div key={section.value} className="flex items-center gap-2">
+                    <Checkbox
+                      id={`section-${section.value}`}
+                      checked={(formData.section || []).includes(section.value)}
+                      onCheckedChange={() => handleToggleSection(section.value)}
+                    />
+                    <Label htmlFor={`section-${section.value}`} className="cursor-pointer flex items-center gap-2">
+                      <span>{section.icon}</span>
+                      <span>{section.label}</span>
+                    </Label>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {formData.isAgeRestricted && (

@@ -90,11 +90,11 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Success criteria**: Charts are visually clear, data is accurate, date filtering works, insights are actionable, forecast helps predict future sales, CSV export functions properly
 
 ### 12. Stock Management
-- **Functionality**: Real-time stock level tracking, low-stock alerts, bulk editing, product CRUD (add/edit/delete/deactivate)
-- **Purpose**: Prevent overselling, maintain accurate inventory, manage product catalog efficiently
-- **Trigger**: Admin accesses Stock Management or Products section
-- **Progression**: View products → Edit stock level → Save → System prevents orders if out of stock → Low stock warning appears → Restock
-- **Success criteria**: Stock decrements on order placement, "Out of stock" shown to customers, admin gets alerts at threshold
+- **Functionality**: Real-time stock level tracking, low-stock alerts, bulk editing, product CRUD (add/edit/delete/deactivate), product tagging system, and section assignment
+- **Purpose**: Prevent overselling, maintain accurate inventory, manage product catalog efficiently, organize products with tags for better discovery, and feature products in special sections
+- **Trigger**: Admin accesses Stock Management, Products, or Tags section
+- **Progression**: View products → Edit stock level → Save → System prevents orders if out of stock → Low stock warning appears → Restock | Manage Tags → Create custom tags with colors and icons → Assign tags to products → Organize products into sections (Popular, Best Sellers, Daily Deals, New Arrivals, Featured)
+- **Success criteria**: Stock decrements on order placement, "Out of stock" shown to customers, admin gets alerts at threshold, tags display on product cards with custom colors, section assignments control homepage display
 
 ### 13. Seasonal Theme System with Visual Customization
 - **Functionality**: Six seasonal themes (Default, Christmas, Halloween, Valentine's Day, Easter, Summer) with dynamic color schemes, animated background emojis, thematic imagery, and custom color editor for each theme; theme changes apply globally to both customer storefront and admin dashboard
@@ -109,6 +109,13 @@ A comprehensive Click & Collect web application for Kingshill Premier Store, a U
 - **Trigger**: Admin navigates to Promotions & Discounts section, or customers enter coupon codes at checkout
 - **Progression**: Admin: Navigate to Promotions section → Choose Coupons or Campaigns tab → Create new promotion → Set discount type, value, and conditions → Define validity period and usage limits → Customize banner (campaigns) or generate code (coupons) → Activate promotion → Monitor performance in Analytics tab | Customer: View active campaign banners → Add eligible products to basket → Enter coupon code at checkout → See discount applied → Complete purchase
 - **Success criteria**: Coupons can be created with unique codes (uppercase, no duplicates), discounts calculate correctly at checkout, usage tracking increments on redemption, campaigns display promotional banners on product pages, expired promotions automatically deactivate, multiple promotions can run simultaneously with priority rules, analytics show top-performing coupons and total discount value, admin can toggle active/inactive status, promotional system respects category and product restrictions
+
+### 15. Product Tags & Section Management
+- **Functionality**: Create and manage custom product tags with personalized colors, icons (emojis), and names; assign multiple tags to products for visual categorization; organize products into special sections (Popular Products, Best Sellers, Daily Best Deals, New Arrivals, Featured) to control homepage display; tags appear as colored badges on product cards
+- **Purpose**: Provide flexible product organization beyond categories, enable visual highlighting of product attributes (New, Sale, Organic, etc.), improve product discoverability through curated sections, allow store owners to feature specific products strategically on the homepage
+- **Trigger**: Admin creates tags in Tags section, assigns tags/sections in Products section, customers view tagged products on storefront
+- **Progression**: Admin: Navigate to Tags → Create tag (name, color preset or custom, emoji icon) → Save → Navigate to Products → Edit product → Select applicable tags → Choose sections (Popular, Best Sellers, etc.) → Save | Customer: Browse products → See colored tag badges on product cards → View curated sections on homepage
+- **Success criteria**: Tags can be created with custom OKLCH colors and emoji icons, tags display consistently on all product cards, multiple tags can be assigned per product, primary tag shows on card, section assignments control which products appear in homepage sections (Popular, Best Sellers, Daily Deals, New Arrivals, Featured), tags are reusable across products, deleting a tag removes it from all products, color contrast meets accessibility standards
 
 ## Edge Case Handling
 
