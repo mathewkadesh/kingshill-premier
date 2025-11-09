@@ -17,11 +17,13 @@ import {
 } from '@/components/ui/table'
 import { Order } from '@/lib/types'
 import { formatCurrency, formatDateTime } from '@/lib/cart-utils'
+import { useSMSNotifications } from '@/hooks/use-sms-notifications'
 import { toast } from 'sonner'
 
 export function AdminOrders() {
   const [orders, setOrders] = useKV<Order[]>('orders', [])
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const { sendNotification } = useSMSNotifications()
 
   const sortedOrders = useMemo(() => {
     return (orders || []).sort((a, b) => 
@@ -40,6 +42,8 @@ export function AdminOrders() {
   )
 
   const handleMarkCollected = (orderId: string) => {
+    const order = orders?.find(o => o.id === orderId)
+    
     setOrders((currentOrders = []) => 
       currentOrders.map(o =>
         o.id === orderId
@@ -47,11 +51,21 @@ export function AdminOrders() {
           : o
       )
     )
+    
+    if (order && order.customerPhone) {
+      sendNotification(
+        { ...order, status: 'collected', collectedAt: new Date().toISOString() },
+        'order_collected'
+      )
+    }
+    
     toast.success('Order marked as collected')
     setSelectedOrder(null)
   }
 
   const handleCancelOrder = (orderId: string) => {
+    const order = orders?.find(o => o.id === orderId)
+    
     setOrders((currentOrders = []) =>
       currentOrders.map(o =>
         o.id === orderId
@@ -59,6 +73,14 @@ export function AdminOrders() {
           : o
       )
     )
+    
+    if (order && order.customerPhone) {
+      sendNotification(
+        { ...order, status: 'cancelled' },
+        'order_cancelled'
+      )
+    }
+    
     toast.success('Order cancelled')
     setSelectedOrder(null)
   }

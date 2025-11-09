@@ -16,6 +16,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { useKV } from '@github/spark/hooks'
 import { formatCurrency, generateOrderNumber, generateId, hasAgeRestrictedItems, validateCoupon } from '@/lib/cart-utils'
 import { Order, Product, Coupon } from '@/lib/types'
+import { useSMSNotifications } from '@/hooks/use-sms-notifications'
 import { toast } from 'sonner'
 
 interface CheckoutPageProps {
@@ -34,6 +35,7 @@ const MAX_ORDERS_PER_SLOT = 10
 export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const { cart, items, clearCart, addItem, appliedCoupon, setAppliedCoupon } = useCart()
   const { user, isAuthenticated } = useAuth()
+  const { sendNotification } = useSMSNotifications()
   const [orders, setOrders] = useKV<Order[]>('orders', [])
   const [allProducts] = useKV<Product[]>('products', [])
   const [allCoupons, setAllCoupons] = useKV<Coupon[]>('coupons', [])
@@ -260,6 +262,11 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
     setCompletedOrder(order)
     clearCart()
     setStep('confirmation')
+    
+    if (order.customerPhone) {
+      sendNotification(order, 'order_placed')
+    }
+    
     toast.success('Order placed successfully!')
   }
 

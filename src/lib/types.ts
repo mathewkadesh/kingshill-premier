@@ -248,3 +248,15 @@ export type ProductSectionType =
   | 'daily_deals'
   | 'new_arrivals'
   | 'featured'
+
+export interface SMSNotification {
+  id: string
+  orderId: string
+  orderNumber: string
+  phoneNumber: string
+  message: string
+  status: 'pending' | 'sent' | 'failed'
+  sentAt?: string
+  createdAt: string
+  eventType: 'order_placed' | 'order_ready' | 'collection_reminder' | 'order_collected' | 'order_cancelled'
+}
