@@ -94,6 +94,7 @@ export interface AuthCredentials {
 
 export interface RegisterData extends AuthCredentials {
   name: string
+  phone: string
 }
 
 export interface AuthResponse {

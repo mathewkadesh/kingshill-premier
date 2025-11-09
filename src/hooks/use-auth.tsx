@@ -41,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       id: generateId(),
       email: data.email,
       name: data.name,
+      phone: data.phone,
       role: 'customer',
       savedPaymentMethods: [],
       createdAt: new Date().toISOString()

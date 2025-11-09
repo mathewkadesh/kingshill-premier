@@ -30,6 +30,7 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
   const [registerData, setRegisterData] = useState({
     name: '',
     email: '',
+    phone: '',
     password: ''
   })
 
@@ -128,6 +129,17 @@ export function AuthDialog({ open, onClose }: AuthDialogProps) {
                   placeholder="your@email.com"
                   value={registerData.email}
                   onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="register-phone">Mobile Number</Label>
+                <Input
+                  id="register-phone"
+                  type="tel"
+                  placeholder="07XXX XXXXXX"
+                  value={registerData.phone}
+                  onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
                   required
                 />
               </div>

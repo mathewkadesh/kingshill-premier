@@ -11,7 +11,8 @@ import {
   Tag,
   ImageSquare,
   TagSimple,
-  Database
+  Database,
+  Warning
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -31,6 +32,7 @@ const MENU_ITEMS = [
   { id: 'orders', label: 'Orders', icon: ShoppingCart },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'stock', label: 'Stock Management', icon: Cube },
+  { id: 'low-stock-monitor', label: 'Low Stock Monitor', icon: Warning },
   { id: 'tags', label: 'Product Tags', icon: TagSimple },
   { id: 'banners', label: 'Banner Management', icon: ImageSquare },
   { id: 'promotions', label: 'Promotions & Discounts', icon: Tag },
@@ -66,7 +68,7 @@ export function AdminLayout({ children, activeSection, onSectionChange, onExitAd
           <div className="p-4 space-y-2">
             {MENU_ITEMS.map((item) => {
               const Icon = item.icon
-              const isStockSection = item.id === 'stock'
+              const isStockSection = item.id === 'stock' || item.id === 'low-stock-monitor'
               return (
                 <Button
                   key={item.id}

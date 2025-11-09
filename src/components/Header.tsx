@@ -1,4 +1,4 @@
-import { ShoppingCart, User, SignOut, Storefront, Package } from '@phosphor-icons/react'
+import { ShoppingCart, User, SignOut, Storefront, Package, ChartLine } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -21,11 +21,12 @@ interface HeaderProps {
   onShopClick: () => void
   onAboutClick: () => void
   onContactClick: () => void
+  onDashboardClick?: () => void
   onSearch?: (query: string) => void
   searchQuery?: string
 }
 
-export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClick, onShopClick, onAboutClick, onContactClick, onSearch, searchQuery }: HeaderProps) {
+export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClick, onShopClick, onAboutClick, onContactClick, onDashboardClick, onSearch, searchQuery }: HeaderProps) {
   const { itemCount } = useCart()
   const { user, logout, isAuthenticated } = useAuth()
 
@@ -129,6 +130,12 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
                     <p className="text-xs text-muted-foreground">{user?.email}</p>
                   </div>
                   <DropdownMenuSeparator />
+                  {onDashboardClick && (
+                    <DropdownMenuItem onClick={onDashboardClick}>
+                      <ChartLine size={16} className="mr-2" />
+                      My Dashboard
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={onMyOrdersClick}>
                     <Package size={16} className="mr-2" />
                     My Orders

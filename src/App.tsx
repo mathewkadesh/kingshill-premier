@@ -24,13 +24,15 @@ import { AdminPromotions } from '@/components/admin/AdminPromotions'
 import { AdminBanners } from '@/components/admin/AdminBanners'
 import { AdminTags } from '@/components/admin/AdminTags'
 import { AdminFirestoreSync } from '@/components/admin/AdminFirestoreSync'
+import { AdminLowStockMonitor } from '@/components/admin/AdminLowStockMonitor'
+import { CustomerDashboard } from '@/components/CustomerDashboard'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
-type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'tags' | 'banners' | 'promotions' | 'reports' | 'theme' | 'firestore'
+type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin' | 'dashboard'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'reports' | 'theme' | 'firestore'
 
 function App() {
   useInitData()
@@ -68,6 +70,8 @@ function App() {
         return <AdminProducts />
       case 'stock':
         return <AdminStock />
+      case 'low-stock-monitor':
+        return <AdminLowStockMonitor />
       case 'tags':
         return <AdminTags />
       case 'banners':
@@ -114,6 +118,7 @@ function App() {
             onShopClick={() => setCurrentPage('shop')}
             onAboutClick={() => setCurrentPage('about')}
             onContactClick={() => setCurrentPage('contact')}
+            onDashboardClick={() => setCurrentPage('dashboard')}
             onSearch={setSearchQuery}
             searchQuery={searchQuery}
           />
@@ -137,6 +142,9 @@ function App() {
             )}
             {currentPage === 'contact' && (
               <ContactPage onBackToShop={() => setCurrentPage('shop')} />
+            )}
+            {currentPage === 'dashboard' && (
+              <CustomerDashboard onBackToShop={() => setCurrentPage('shop')} />
             )}
           </main>
 
