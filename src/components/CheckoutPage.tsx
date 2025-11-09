@@ -6,11 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useCart } from '@/hooks/use-cart'
 import { useAuth } from '@/hooks/use-auth'
 import { useKV } from '@github/spark/hooks'
@@ -39,7 +39,6 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const [allCoupons, setAllCoupons] = useKV<Coupon[]>('coupons', [])
 
   const [step, setStep] = useState<'collection' | 'payment' | 'confirmation'>('collection')
-  const [collectionType, setCollectionType] = useState<'today' | 'future'>('today')
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [selectedTime, setSelectedTime] = useState<string>('')
   const [paymentMethod, setPaymentMethod] = useState<'apple-pay' | 'saved-card' | 'new-card'>('apple-pay')
@@ -78,6 +77,31 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
     return available.sort(() => 0.5 - Math.random()).slice(0, 10)
   }, [items, allProducts])
 
+  const chocolateProducts = useMemo(() => {
+    const cartProductIds = new Set(items.map(item => item.product.id))
+    
+    const chocolates = (allProducts || []).filter(p => 
+      p.isActive && 
+      p.stock > 0 && 
+      !cartProductIds.has(p.id) &&
+      (p.tags?.includes('chocolate') || p.name.toLowerCase().includes('chocolate') || p.tags?.includes('sweets'))
+    )
+    
+    return chocolates.slice(0, 5)
+  }, [items, allProducts])
+
+  const availableDates = useMemo(() => {
+    const dates: Array<{ value: string; label: string }> = []
+    for (let i = 0; i <= 14; i++) {
+      const date = addDays(new Date(), i)
+      dates.push({
+        value: format(date, 'yyyy-MM-dd'),
+        label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : format(date, 'EEE, d MMM')
+      })
+    }
+    return dates
+  }, [])
+
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   
   const scrollSuggestions = (direction: 'left' | 'right') => {
@@ -92,7 +116,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
   useEffect(() => {
     calculateSlotCounts()
-  }, [orders, selectedDate, collectionType])
+  }, [orders, selectedDate])
 
   const calculateSlotCounts = () => {
     const targetDate = format(selectedDate, 'yyyy-MM-dd')
@@ -112,7 +136,8 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
     const slotCount = slotCounts[time] || 0
     if (slotCount >= MAX_ORDERS_PER_SLOT) return false
     
-    if (collectionType === 'future') return true
+    const isToday = format(selectedDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
+    if (!isToday) return true
     
     const now = new Date()
     const [hours, minutes] = time.split(':').map(Number)
@@ -384,32 +409,24 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <RadioGroup value={collectionType} onValueChange={(v: any) => setCollectionType(v)}>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="today" id="today" />
-                        <Label htmlFor="today">Collect today</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="future" id="future" />
-                        <Label htmlFor="future">Schedule for another day</Label>
-                      </div>
-                    </RadioGroup>
-
-                    {collectionType === 'future' && (
-                      <div>
-                        <Label className="mb-2 block">Select Date</Label>
-                        <CalendarComponent
-                          mode="single"
-                          selected={selectedDate}
-                          onSelect={(date) => date && setSelectedDate(date)}
-                          disabled={(date) => 
-                            isBefore(startOfDay(date), startOfDay(new Date())) ||
-                            isAfter(date, addDays(new Date(), 14))
-                          }
-                          className="rounded-md border"
-                        />
-                      </div>
-                    )}
+                    <div>
+                      <Label className="mb-2 block">Select Date</Label>
+                      <Select 
+                        value={format(selectedDate, 'yyyy-MM-dd')} 
+                        onValueChange={(value) => setSelectedDate(new Date(value))}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Choose a date" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableDates.map((date) => (
+                            <SelectItem key={date.value} value={date.value}>
+                              {date.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
                     <div>
                       <Label className="mb-3 block">
@@ -454,6 +471,24 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                         })}
                       </div>
                     </div>
+
+                    {selectedTime && (
+                      <Card className="bg-primary/5 border-primary/20">
+                        <CardContent className="pt-6">
+                          <div className="text-center space-y-2">
+                            <p className="text-sm text-muted-foreground font-medium">Your Collection Time</p>
+                            <div className="space-y-1">
+                              <p className="text-3xl font-bold text-primary">
+                                {format(selectedDate, 'EEEE, d MMMM')}
+                              </p>
+                              <p className="text-4xl font-bold text-foreground">
+                                {selectedTime}
+                              </p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
 
                     {requiresIdCheck && (
                       <Alert className="border-warning bg-warning/10">
@@ -555,6 +590,61 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                             </Button>
                           </>
                         )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {chocolateProducts.length > 0 && (
+                  <Card className="border-accent/20 bg-accent/5">
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        🍫 Sweet Treats
+                      </CardTitle>
+                      <CardDescription>
+                        Add some chocolates to satisfy your cravings
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex gap-3 overflow-x-auto scrollbar-hide">
+                        {chocolateProducts.map((product) => (
+                          <div 
+                            key={product.id} 
+                            className="bg-card rounded-lg border p-3 space-y-2 flex-shrink-0"
+                            style={{ width: 'calc(20% - 12px)', minWidth: '140px' }}
+                          >
+                            <div className="aspect-square bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                              {product.imageUrl ? (
+                                <img 
+                                  src={product.imageUrl} 
+                                  alt={product.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-3xl">🍫</span>
+                              )}
+                            </div>
+                            <div>
+                              <h4 className="font-medium text-sm leading-tight mb-1 line-clamp-2">
+                                {product.name}
+                              </h4>
+                              <p className="text-sm font-bold text-primary">
+                                {formatCurrency(product.price)}
+                              </p>
+                            </div>
+                            <Button 
+                              size="sm" 
+                              className="w-full"
+                              onClick={() => {
+                                addItem(product, 1)
+                                toast.success(`Added ${product.name} to basket`)
+                              }}
+                            >
+                              <Plus size={16} className="mr-1" />
+                              Add
+                            </Button>
+                          </div>
+                        ))}
                       </div>
                     </CardContent>
                   </Card>
@@ -920,7 +1010,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                     <div className="text-sm space-y-1">
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <Clock size={16} />
-                        <span>Collection: {collectionType === 'today' ? 'Today' : format(selectedDate, 'd MMM yyyy')} at {selectedTime}</span>
+                        <span>Collection: {format(selectedDate, 'd MMM yyyy')} at {selectedTime}</span>
                       </div>
                     </div>
                   </>
