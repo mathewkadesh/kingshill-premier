@@ -1,0 +1,6 @@
+export { productsService } from './products'
+export { ordersService } from './orders'
+export { usersService } from './users'
+export { couponsService, campaignsService } from './promotions'
+export { bannersService } from './banners'
+export { tagsService } from './tags'

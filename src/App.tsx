@@ -23,13 +23,14 @@ import { AdminReports } from '@/components/admin/AdminReports'
 import { AdminPromotions } from '@/components/admin/AdminPromotions'
 import { AdminBanners } from '@/components/admin/AdminBanners'
 import { AdminTags } from '@/components/admin/AdminTags'
+import { AdminFirestoreSync } from '@/components/admin/AdminFirestoreSync'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
 type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'tags' | 'banners' | 'promotions' | 'reports' | 'theme'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'tags' | 'banners' | 'promotions' | 'reports' | 'theme' | 'firestore'
 
 function App() {
   useInitData()
@@ -77,6 +78,8 @@ function App() {
         return <AdminReports />
       case 'theme':
         return <AdminTheme />
+      case 'firestore':
+        return <AdminFirestoreSync />
       default:
         return <AdminDashboard />
     }

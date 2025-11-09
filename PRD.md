@@ -2,6 +2,8 @@
 
 A comprehensive Click & Collect web application for Kingshill Premier Store, a UK corner shop, enabling customers to browse products, place orders online, schedule collection times, and pay digitally, while providing store staff with a robust admin dashboard to manage inventory, orders, and business analytics.
 
+**🔥 Firebase Firestore Integration**: This application is fully integrated with Firebase Firestore for cloud-based data persistence. All products, orders, users, promotions, and settings are stored in Firestore, enabling real-time synchronization, scalability, and production-ready data management. See `FIRESTORE_SETUP.md` for complete setup instructions.
+
 **Experience Qualities**:
 1. **Sophisticated** - The interface should feel premium and refined, with elegant typography, generous spacing, and smooth interactions that convey quality and attention to detail.
 2. **Effortless** - The shopping experience should be intuitive and frictionless, with clear visual hierarchy and purposeful design that guides users naturally through their journey.

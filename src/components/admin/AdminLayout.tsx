@@ -10,7 +10,8 @@ import {
   ChartLine,
   Tag,
   ImageSquare,
-  TagSimple
+  TagSimple,
+  Database
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -34,6 +35,7 @@ const MENU_ITEMS = [
   { id: 'promotions', label: 'Promotions & Discounts', icon: Tag },
   { id: 'reports', label: 'Analytics & Reports', icon: ChartLine },
   { id: 'theme', label: 'Theme Settings', icon: Palette },
+  { id: 'firestore', label: 'Firestore Sync', icon: Database },
 ]
 
 export function AdminLayout({ children, activeSection, onSectionChange, onExitAdmin }: AdminLayoutProps) {
