@@ -9,7 +9,9 @@ import {
   where,
   orderBy,
   Timestamp,
-  limit
+  limit,
+  onSnapshot,
+  Unsubscribe
 } from 'firebase/firestore'
 import { getFirebaseDb } from '@/lib/firebase'
 import { Order, OrderStatus } from '@/lib/types'
@@ -176,5 +178,99 @@ export const ordersService = {
       totalRevenue,
       todayOrders: todayOrders.length
     }
+  },
+
+  subscribeToAll(callback: (orders: Order[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const q = query(collection(db, COLLECTION_NAME), orderBy('createdAt', 'desc'))
+    
+    return onSnapshot(q, (snapshot) => {
+      const orders = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        collectedAt: doc.data().collectedAt?.toDate?.()?.toISOString()
+      } as Order))
+      callback(orders)
+    })
+  },
+
+  subscribeToOrder(id: string, callback: (order: Order | null) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const docRef = doc(db, COLLECTION_NAME, id)
+    
+    return onSnapshot(docRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const order = {
+          id: snapshot.id,
+          ...snapshot.data(),
+          createdAt: snapshot.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+          collectedAt: snapshot.data().collectedAt?.toDate?.()?.toISOString()
+        } as Order
+        callback(order)
+      } else {
+        callback(null)
+      }
+    })
+  },
+
+  subscribeToUserOrders(customerId: string, callback: (orders: Order[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where('customerId', '==', customerId),
+      orderBy('createdAt', 'desc')
+    )
+    
+    return onSnapshot(q, (snapshot) => {
+      const orders = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        collectedAt: doc.data().collectedAt?.toDate?.()?.toISOString()
+      } as Order))
+      callback(orders)
+    })
+  },
+
+  subscribeToStatus(status: OrderStatus, callback: (orders: Order[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where('status', '==', status),
+      orderBy('createdAt', 'desc')
+    )
+    
+    return onSnapshot(q, (snapshot) => {
+      const orders = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        collectedAt: doc.data().collectedAt?.toDate?.()?.toISOString()
+      } as Order))
+      callback(orders)
+    })
+  },
+
+  subscribeToToday(callback: (orders: Order[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where('createdAt', '>=', Timestamp.fromDate(today)),
+      orderBy('createdAt', 'desc')
+    )
+    
+    return onSnapshot(q, (snapshot) => {
+      const orders = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        collectedAt: doc.data().collectedAt?.toDate?.()?.toISOString()
+      } as Order))
+      callback(orders)
+    })
   }
 }

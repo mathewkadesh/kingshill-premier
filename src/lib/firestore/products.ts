@@ -10,7 +10,9 @@ import {
   where,
   orderBy,
   Timestamp,
-  writeBatch
+  writeBatch,
+  onSnapshot,
+  Unsubscribe
 } from 'firebase/firestore'
 import { getFirebaseDb } from '@/lib/firebase'
 import { Product, ProductCategory } from '@/lib/types'
@@ -166,5 +168,77 @@ export const productsService = {
       product.description?.toLowerCase().includes(lowerSearch) ||
       product.category.toLowerCase().includes(lowerSearch)
     )
+  },
+
+  subscribeToAll(callback: (products: Product[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const q = query(collection(db, COLLECTION_NAME), orderBy('name'))
+    
+    return onSnapshot(q, (snapshot) => {
+      const products = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        updatedAt: doc.data().updatedAt?.toDate?.()?.toISOString() || new Date().toISOString()
+      } as Product))
+      callback(products)
+    })
+  },
+
+  subscribeToActive(callback: (products: Product[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where('isActive', '==', true),
+      orderBy('name')
+    )
+    
+    return onSnapshot(q, (snapshot) => {
+      const products = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        updatedAt: doc.data().updatedAt?.toDate?.()?.toISOString() || new Date().toISOString()
+      } as Product))
+      callback(products)
+    })
+  },
+
+  subscribeToLowStock(threshold: number, callback: (products: Product[]) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where('stock', '<=', threshold),
+      where('isActive', '==', true)
+    )
+    
+    return onSnapshot(q, (snapshot) => {
+      const products = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+        updatedAt: doc.data().updatedAt?.toDate?.()?.toISOString() || new Date().toISOString()
+      } as Product))
+      callback(products)
+    })
+  },
+
+  subscribeToProduct(id: string, callback: (product: Product | null) => void): Unsubscribe {
+    const db = getFirebaseDb()
+    const docRef = doc(db, COLLECTION_NAME, id)
+    
+    return onSnapshot(docRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const product = {
+          id: snapshot.id,
+          ...snapshot.data(),
+          createdAt: snapshot.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+          updatedAt: snapshot.data().updatedAt?.toDate?.()?.toISOString() || new Date().toISOString()
+        } as Product
+        callback(product)
+      } else {
+        callback(null)
+      }
+    })
   }
 }
