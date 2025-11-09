@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator'
 import { Order, Product } from '@/lib/types'
 import { formatCurrency } from '@/lib/cart-utils'
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
+import { LowStockAlerts } from './LowStockAlerts'
 
 export function AdminDashboard() {
   const [orders] = useKV<Order[]>('orders', [])
@@ -378,6 +379,12 @@ export function AdminDashboard() {
           </Card>
         </div>
       </div>
+
+      {(stats.outOfStockCount > 0 || stats.lowStockCount > 0) && (
+        <div>
+          <LowStockAlerts threshold={10} />
+        </div>
+      )}
 
       <div>
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">

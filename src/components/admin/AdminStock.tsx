@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Table,
   TableBody,
@@ -16,6 +17,8 @@ import {
 import { Product } from '@/lib/types'
 import { formatCurrency } from '@/lib/cart-utils'
 import { toast } from 'sonner'
+import { LowStockAlerts } from './LowStockAlerts'
+import { RealtimeStockMonitor } from './RealtimeStockMonitor'
 
 export function AdminStock() {
   const [products, setProducts] = useKV<Product[]>('products', [])
@@ -64,11 +67,26 @@ export function AdminStock() {
       <div>
         <h2 className="text-2xl font-bold mb-2">Stock Management</h2>
         <p className="text-muted-foreground">
-          Monitor and manage product inventory
+          Monitor and manage product inventory with real-time alerts
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <Tabs defaultValue="monitor" className="w-full">
+        <TabsList>
+          <TabsTrigger value="monitor">Real-Time Monitor</TabsTrigger>
+          <TabsTrigger value="management">Stock Management</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="monitor" className="space-y-6 mt-6">
+          <RealtimeStockMonitor />
+        </TabsContent>
+
+        <TabsContent value="management" className="space-y-6 mt-6">
+          {(stockStats.outOfStock > 0 || stockStats.lowStock > 0) && (
+            <LowStockAlerts threshold={10} />
+          )}
+
+          <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Out of Stock</CardTitle>
@@ -243,6 +261,8 @@ export function AdminStock() {
           </Table>
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
+import { StockNotificationBadge } from './StockNotificationBadge'
 
 interface AdminLayoutProps {
   children: React.ReactNode
@@ -65,11 +66,12 @@ export function AdminLayout({ children, activeSection, onSectionChange, onExitAd
           <div className="p-4 space-y-2">
             {MENU_ITEMS.map((item) => {
               const Icon = item.icon
+              const isStockSection = item.id === 'stock'
               return (
                 <Button
                   key={item.id}
                   variant={activeSection === item.id ? 'default' : 'ghost'}
-                  className="w-full justify-start"
+                  className="w-full justify-start relative"
                   onClick={() => {
                     onSectionChange(item.id)
                     setSidebarOpen(false)
@@ -77,6 +79,11 @@ export function AdminLayout({ children, activeSection, onSectionChange, onExitAd
                 >
                   <Icon size={20} className="mr-3" />
                   {item.label}
+                  {isStockSection && (
+                    <div className="ml-auto">
+                      <StockNotificationBadge threshold={10} />
+                    </div>
+                  )}
                 </Button>
               )
             })}
