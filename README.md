@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# kingshill-premier
-=======
 # ✨ Welcome to Your Spark Template!
 You've just launched your brand-new Spark Template Codespace — everything’s fired up and ready for you to explore, build, and create with Spark!
 
@@ -24,4 +21,3 @@ No problem! If you were just checking things out and don’t need to keep this c
 📄 License For Spark Template Resources 
 
 The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
->>>>>>> 9083152 (Initial commit)
