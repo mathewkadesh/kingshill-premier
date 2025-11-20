@@ -63,13 +63,95 @@ const CATEGORIES: Array<{ value: ProductCategory; label: string }> = [
 export function AdminPromotions() {
   const [coupons, setCoupons] = useKV<Coupon[]>('coupons', [])
   const [campaigns, setCampaigns] = useKV<SalesCampaign[]>('sales-campaigns', [])
-  const [activeTab, setActiveTab] = useState<'coupons' | 'campaigns' | 'analytics'>('coupons')
+  const [activeTab, setActiveTab] = useState<'coupons' | 'campaigns' | 'templates' | 'analytics'>('coupons')
   
   const [couponDialogOpen, setCouponDialogOpen] = useState(false)
   const [campaignDialogOpen, setCampaignDialogOpen] = useState(false)
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null)
   const [editingCampaign, setEditingCampaign] = useState<SalesCampaign | null>(null)
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
+
+  const departmentTemplates = [
+    {
+      id: 'confectionery-sale',
+      name: '🍬 Confectionery Sale - 15% Off',
+      description: 'Special discount on all confectionery items',
+      department: 'confectionery' as ProductCategory,
+      discountType: 'percentage' as DiscountType,
+      discountValue: 15,
+      icon: '🍬'
+    },
+    {
+      id: 'frozen-foods-deal',
+      name: '🧊 Frozen Foods Deal - 20% Off',
+      description: 'Save on all frozen food products',
+      department: 'frozen_foods' as ProductCategory,
+      discountType: 'percentage' as DiscountType,
+      discountValue: 20,
+      icon: '🧊'
+    },
+    {
+      id: 'soft-drinks-bogo',
+      name: '🥤 Soft Drinks - Buy 2 Get 1 Free',
+      description: 'Buy any 2 soft drinks and get 1 free',
+      department: 'soft_drinks' as ProductCategory,
+      discountType: 'buy_x_get_y' as DiscountType,
+      buyQuantity: 2,
+      getQuantity: 1,
+      icon: '🥤'
+    },
+    {
+      id: 'crisps-snacks-deal',
+      name: '🥨 Crisps & Snacks - 3 for £2',
+      description: 'Multi-buy offer on crisps and snacks',
+      department: 'crisps_snacks' as ProductCategory,
+      discountType: 'fixed_amount' as DiscountType,
+      discountValue: 1,
+      icon: '🥨'
+    },
+    {
+      id: 'chilled-foods-offer',
+      name: '🥛 Chilled Foods - 10% Off',
+      description: 'Fresh savings on chilled items',
+      department: 'chilled_foods' as ProductCategory,
+      discountType: 'percentage' as DiscountType,
+      discountValue: 10,
+      icon: '🥛'
+    },
+    {
+      id: 'health-beauty-sale',
+      name: '💄 Health & Beauty - 25% Off',
+      description: 'Save big on health and beauty products',
+      department: 'health_beauty' as ProductCategory,
+      discountType: 'percentage' as DiscountType,
+      discountValue: 25,
+      icon: '💄'
+    }
+  ]
+
+  const handleCreateFromTemplate = (template: typeof departmentTemplates[0]) => {
+    const newCampaign: SalesCampaign = {
+      id: `campaign-${Date.now()}`,
+      name: template.name,
+      description: template.description,
+      discountType: template.discountType,
+      discountValue: template.discountValue || 0,
+      buyQuantity: template.buyQuantity,
+      getQuantity: template.getQuantity,
+      applicableCategories: [template.department],
+      startDate: new Date().toISOString().split('T')[0],
+      endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      status: 'active',
+      isActive: true,
+      priority: 5,
+      bannerText: template.name,
+      bannerColor: '#f0f9ff',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+    setCampaigns((current = []) => [...current, newCampaign])
+    toast.success(`${template.name} promotion created!`)
+  }
 
   const promotionStats = useMemo(() => {
     const now = new Date()
@@ -192,7 +274,11 @@ export function AdminPromotions() {
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
-        <TabsList className="grid w-full md:w-[400px] grid-cols-3">
+        <TabsList className="grid w-full md:w-[500px] grid-cols-4">
+          <TabsTrigger value="templates">
+            <Gift className="mr-2 h-4 w-4" />
+            Templates
+          </TabsTrigger>
           <TabsTrigger value="coupons">
             <Tag className="mr-2 h-4 w-4" />
             Coupons
@@ -206,6 +292,64 @@ export function AdminPromotions() {
             Analytics
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="templates" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Department Promotion Templates</CardTitle>
+              <CardDescription>
+                Quick-create promotions for specific departments like confectionery or frozen foods
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {departmentTemplates.map((template) => (
+                  <Card key={template.id} className="border-2 hover:border-primary/50 transition-colors">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="text-3xl">{template.icon}</div>
+                          <div>
+                            <CardTitle className="text-base">{template.name}</CardTitle>
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <p className="text-sm text-muted-foreground">{template.description}</p>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">
+                          {CATEGORIES.find(c => c.value === template.department)?.label}
+                        </Badge>
+                        <Badge variant="outline">
+                          {template.discountType === 'percentage' && `${template.discountValue}% off`}
+                          {template.discountType === 'fixed_amount' && `£${template.discountValue} off`}
+                          {template.discountType === 'buy_x_get_y' && `Buy ${template.buyQuantity} Get ${template.getQuantity}`}
+                        </Badge>
+                      </div>
+                      <Button 
+                        onClick={() => handleCreateFromTemplate(template)}
+                        className="w-full"
+                        size="sm"
+                      >
+                        <Plus className="mr-2 h-4 w-4" />
+                        Create Campaign
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+              
+              <div className="mt-6 p-4 bg-muted rounded-lg">
+                <h4 className="font-semibold mb-2">💡 Pro Tip</h4>
+                <p className="text-sm text-muted-foreground">
+                  Create promotions for specific departments to target customer preferences. 
+                  Templates create campaigns that you can customize further in the Campaigns tab.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         <TabsContent value="coupons" className="space-y-4">
           <div className="flex justify-between items-center">
@@ -342,6 +486,31 @@ export function AdminPromotions() {
                           </div>
                         </div>
                       </div>
+                      
+                      {coupon.applicableCategories && coupon.applicableCategories.length > 0 && (
+                        <div className="mt-4 p-3 bg-muted rounded-lg">
+                          <p className="text-sm font-medium mb-2">Applies to Departments:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {coupon.applicableCategories.map((catValue) => {
+                              const cat = CATEGORIES.find(c => c.value === catValue)
+                              return (
+                                <Badge key={catValue} variant="outline">
+                                  {cat?.label || catValue}
+                                </Badge>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {!coupon.applicableCategories || coupon.applicableCategories.length === 0 ? (
+                        <div className="mt-4 p-3 bg-primary/5 rounded-lg">
+                          <p className="text-sm text-primary font-medium">
+                            ✓ Applies to all departments
+                          </p>
+                        </div>
+                      ) : null}
+                      
                       {coupon.minPurchaseAmount && (
                         <div className="mt-4 p-3 bg-muted rounded-lg">
                           <p className="text-sm">
@@ -478,6 +647,31 @@ export function AdminPromotions() {
                           </div>
                         </div>
                       </div>
+                      
+                      {campaign.applicableCategories && campaign.applicableCategories.length > 0 && (
+                        <div className="mt-4 p-3 bg-muted rounded-lg">
+                          <p className="text-sm font-medium mb-2">Applies to Departments:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {campaign.applicableCategories.map((catValue) => {
+                              const cat = CATEGORIES.find(c => c.value === catValue)
+                              return (
+                                <Badge key={catValue} variant="outline">
+                                  {cat?.label || catValue}
+                                </Badge>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {!campaign.applicableCategories || campaign.applicableCategories.length === 0 ? (
+                        <div className="mt-4 p-3 bg-primary/5 rounded-lg">
+                          <p className="text-sm text-primary font-medium">
+                            ✓ Applies to all departments
+                          </p>
+                        </div>
+                      ) : null}
+                      
                       {campaign.bannerText && (
                         <div 
                           className="mt-4 p-3 rounded-lg text-center font-semibold"
