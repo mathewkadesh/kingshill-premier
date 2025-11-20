@@ -38,13 +38,26 @@ const DISCOUNT_TYPES: Array<{ value: DiscountType; label: string; icon: typeof P
 ]
 
 const CATEGORIES: Array<{ value: ProductCategory; label: string }> = [
+  { value: 'news', label: 'News' },
+  { value: 'tobacco', label: 'Tobacco' },
+  { value: 'confectionery', label: 'Confectionery' },
+  { value: 'crisps_snacks', label: 'Crisps & Snacks' },
+  { value: 'soft_drinks', label: 'Soft Drinks' },
   { value: 'groceries', label: 'Groceries' },
-  { value: 'bakery', label: 'Bakery' },
-  { value: 'drinks', label: 'Drinks' },
-  { value: 'household', label: 'Household' },
+  { value: 'household_sundries', label: 'Household Sundries' },
+  { value: 'health_beauty', label: 'Health & Beauty' },
+  { value: 'chilled_foods', label: 'Chilled Foods' },
+  { value: 'frozen_foods', label: 'Frozen Foods' },
   { value: 'alcohol', label: 'Alcohol' },
-  { value: 'cigarettes', label: 'Cigarettes' },
-  { value: 'vapes', label: 'Vapes' },
+  { value: 'stationary', label: 'Stationary' },
+  { value: 'greeting_cards', label: 'Greeting Cards' },
+  { value: 'fruit_veg', label: 'Fruit & Veg' },
+  { value: 'food_to_go', label: 'Food To Go' },
+  { value: 'seasonal', label: 'Seasonal' },
+  { value: 'cakes', label: 'Cakes' },
+  { value: 'stamps', label: 'Stamps' },
+  { value: 'disposable_electric', label: 'Disposable Electric' },
+  { value: 'beer', label: 'Beer' },
 ]
 
 export function AdminPromotions() {

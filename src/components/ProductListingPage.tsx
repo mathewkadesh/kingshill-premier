@@ -10,13 +10,26 @@ import { Card } from '@/components/ui/card'
 
 const CATEGORIES: { value: ProductCategory | 'all'; label: string; emoji: string }[] = [
   { value: 'all', label: 'All', emoji: '🛒' },
+  { value: 'news', label: 'News', emoji: '📰' },
+  { value: 'tobacco', label: 'Tobacco', emoji: '🚬' },
+  { value: 'confectionery', label: 'Confectionery', emoji: '🍬' },
+  { value: 'crisps_snacks', label: 'Crisps & Snacks', emoji: '🥨' },
+  { value: 'soft_drinks', label: 'Soft Drinks', emoji: '🥤' },
   { value: 'groceries', label: 'Groceries', emoji: '🥫' },
-  { value: 'bakery', label: 'Bakery', emoji: '🥖' },
-  { value: 'drinks', label: 'Drinks', emoji: '🥤' },
-  { value: 'household', label: 'Household', emoji: '🧹' },
+  { value: 'household_sundries', label: 'Household', emoji: '🧹' },
+  { value: 'health_beauty', label: 'Health & Beauty', emoji: '💄' },
+  { value: 'chilled_foods', label: 'Chilled Foods', emoji: '🥗' },
+  { value: 'frozen_foods', label: 'Frozen Foods', emoji: '🧊' },
   { value: 'alcohol', label: 'Alcohol', emoji: '🍷' },
-  { value: 'cigarettes', label: 'Cigarettes', emoji: '🚬' },
-  { value: 'vapes', label: 'Vapes', emoji: '💨' },
+  { value: 'stationary', label: 'Stationary', emoji: '✏️' },
+  { value: 'greeting_cards', label: 'Cards', emoji: '💌' },
+  { value: 'fruit_veg', label: 'Fruit & Veg', emoji: '🥬' },
+  { value: 'food_to_go', label: 'Food To Go', emoji: '🥪' },
+  { value: 'seasonal', label: 'Seasonal', emoji: '🎁' },
+  { value: 'cakes', label: 'Cakes', emoji: '🎂' },
+  { value: 'stamps', label: 'Stamps', emoji: '📮' },
+  { value: 'disposable_electric', label: 'Disposable Electric', emoji: '⚡' },
+  { value: 'beer', label: 'Beer', emoji: '🍺' },
 ]
 
 interface ProductListingPageProps {

@@ -230,7 +230,7 @@ export function generateId(): string {
 }
 
 export function isAgeRestrictedCategory(category: string): boolean {
-  return ['alcohol', 'cigarettes', 'vapes'].includes(category)
+  return ['alcohol', 'tobacco', 'beer', 'disposable_electric'].includes(category)
 }
 
 export function hasAgeRestrictedItems(items: CartItem[]): boolean {

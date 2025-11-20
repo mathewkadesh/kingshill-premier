@@ -36,13 +36,26 @@ import { formatCurrency, isAgeRestrictedCategory, generateId } from '@/lib/cart-
 import { toast } from 'sonner'
 
 const CATEGORIES: { value: ProductCategory; label: string }[] = [
+  { value: 'news', label: 'News' },
+  { value: 'tobacco', label: 'Tobacco (18+)' },
+  { value: 'confectionery', label: 'Confectionery' },
+  { value: 'crisps_snacks', label: 'Crisps & Snacks' },
+  { value: 'soft_drinks', label: 'Soft Drinks' },
   { value: 'groceries', label: 'Groceries' },
-  { value: 'bakery', label: 'Bakery' },
-  { value: 'drinks', label: 'Drinks' },
-  { value: 'household', label: 'Household' },
+  { value: 'household_sundries', label: 'Household Sundries' },
+  { value: 'health_beauty', label: 'Health & Beauty' },
+  { value: 'chilled_foods', label: 'Chilled Foods' },
+  { value: 'frozen_foods', label: 'Frozen Foods' },
   { value: 'alcohol', label: 'Alcohol (18+)' },
-  { value: 'cigarettes', label: 'Cigarettes (18+)' },
-  { value: 'vapes', label: 'Vapes (18+)' },
+  { value: 'stationary', label: 'Stationary' },
+  { value: 'greeting_cards', label: 'Greeting Cards' },
+  { value: 'fruit_veg', label: 'Fruit & Veg' },
+  { value: 'food_to_go', label: 'Food To Go' },
+  { value: 'seasonal', label: 'Seasonal' },
+  { value: 'cakes', label: 'Cakes' },
+  { value: 'stamps', label: 'Stamps' },
+  { value: 'disposable_electric', label: 'Disposable Electric' },
+  { value: 'beer', label: 'Beer (18+)' },
 ]
 
 const PRODUCT_SECTIONS: { value: ProductSectionType; label: string; icon: string }[] = [

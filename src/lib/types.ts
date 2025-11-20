@@ -15,13 +15,26 @@ export interface Product {
 }
 
 export type ProductCategory = 
+  | 'news' 
+  | 'tobacco' 
+  | 'confectionery' 
+  | 'crisps_snacks' 
+  | 'soft_drinks' 
   | 'groceries' 
-  | 'bakery' 
-  | 'drinks' 
-  | 'household' 
+  | 'household_sundries' 
+  | 'health_beauty' 
+  | 'chilled_foods' 
+  | 'frozen_foods' 
   | 'alcohol' 
-  | 'cigarettes' 
-  | 'vapes'
+  | 'stationary' 
+  | 'greeting_cards' 
+  | 'fruit_veg' 
+  | 'food_to_go' 
+  | 'seasonal' 
+  | 'cakes' 
+  | 'stamps' 
+  | 'disposable_electric'
+  | 'beer'
 
 export interface CartItem {
   product: Product

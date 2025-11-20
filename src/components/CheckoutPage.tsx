@@ -73,7 +73,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       p.isActive && 
       p.stock > 0 && 
       !cartProductIds.has(p.id) &&
-      (cartCategories.has(p.category) || p.category === 'drinks' || p.category === 'groceries')
+      (cartCategories.has(p.category) || p.category === 'soft_drinks' || p.category === 'groceries')
     )
     
     return available.sort(() => 0.5 - Math.random()).slice(0, 10)
