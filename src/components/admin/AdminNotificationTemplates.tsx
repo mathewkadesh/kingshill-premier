@@ -68,7 +68,9 @@ export function AdminNotificationTemplates() {
     orderNumber: 'KH-2024-001',
     collectionDate: format(new Date(), 'd MMMM yyyy'),
     collectionTime: '2:00 PM - 3:00 PM',
-    total: '45.50'
+    total: '45.50',
+    cancellationReason: 'Some products are not available',
+    unavailableProducts: 'Unavailable items: Coca Cola 2L (2), Fresh Milk (1). '
   }
 
   const replaceVariables = (template: string, data: typeof sampleData) => {
@@ -78,6 +80,8 @@ export function AdminNotificationTemplates() {
       .replace(/\{\{collectionDate\}\}/g, data.collectionDate)
       .replace(/\{\{collectionTime\}\}/g, data.collectionTime)
       .replace(/\{\{total\}\}/g, data.total)
+      .replace(/\{\{cancellationReason\}\}/g, data.cancellationReason)
+      .replace(/\{\{unavailableProducts\}\}/g, data.unavailableProducts)
   }
 
   const handleEdit = (eventType: NotificationEventType) => {
@@ -166,7 +170,22 @@ export function AdminNotificationTemplates() {
               <Badge variant="outline" className="justify-center py-2">
                 {'{{total}}'}
               </Badge>
+              {selectedEvent === 'order_cancelled' && (
+                <>
+                  <Badge variant="outline" className="justify-center py-2 bg-destructive/10">
+                    {'{{cancellationReason}}'}
+                  </Badge>
+                  <Badge variant="outline" className="justify-center py-2 bg-destructive/10">
+                    {'{{unavailableProducts}}'}
+                  </Badge>
+                </>
+              )}
             </div>
+            {selectedEvent === 'order_cancelled' && (
+              <p className="text-xs text-muted-foreground mt-3">
+                <strong>Note:</strong> The cancellation variables (highlighted) are only available for cancelled orders.
+              </p>
+            )}
           </CardContent>
         </Card>
 

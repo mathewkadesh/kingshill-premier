@@ -24,13 +24,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Order, NotificationTemplate, DEFAULT_NOTIFICATION_TEMPLATES, NotificationEventType } from '@/lib/types'
+import { Order, NotificationTemplate, DEFAULT_NOTIFICATION_TEMPLATES, NotificationEventType, CancellationReason, UnavailableItem } from '@/lib/types'
 import { formatCurrency, formatDateTime } from '@/lib/cart-utils'
 import { toast } from 'sonner'
+import { OrderCancellationDialog } from '@/components/admin/OrderCancellationDialog'
 
 export function AdminOrders() {
   const [orders, setOrders] = useKV<Order[]>('orders', [])
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const [cancellationDialogOpen, setCancellationDialogOpen] = useState(false)
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null)
   const [templates] = useKV<Record<NotificationEventType, NotificationTemplate>>(
     'notification-templates',
     DEFAULT_NOTIFICATION_TEMPLATES
@@ -70,19 +73,61 @@ export function AdminOrders() {
 
     const template = templates?.[eventType] || DEFAULT_NOTIFICATION_TEMPLATES[eventType]
     
-    const message = template.smsTemplate
+    let message = template.smsTemplate
       .replace(/\{\{customerName\}\}/g, order.customerName)
       .replace(/\{\{orderNumber\}\}/g, order.orderNumber)
       .replace(/\{\{collectionDate\}\}/g, format(new Date(order.collectionDate), 'd MMMM yyyy'))
       .replace(/\{\{collectionTime\}\}/g, order.collectionTime)
       .replace(/\{\{total\}\}/g, order.total.toFixed(2))
 
+    if (eventType === 'order_cancelled' && order.cancellationReason) {
+      const reasonText = getCancellationReasonText(order.cancellationReason)
+      message = message.replace(/\{\{cancellationReason\}\}/g, `Reason: ${reasonText}. `)
+      
+      if (order.unavailableItems && order.unavailableItems.length > 0) {
+        const itemsList = order.unavailableItems
+          .map(item => `${item.productName} (${item.quantity})`)
+          .join(', ')
+        message = message.replace(/\{\{unavailableProducts\}\}/g, `Unavailable items: ${itemsList}. `)
+      } else {
+        message = message.replace(/\{\{unavailableProducts\}\}/g, '')
+      }
+      
+      if (order.cancellationDetails) {
+        message += ` ${order.cancellationDetails}`
+      }
+    } else {
+      message = message.replace(/\{\{cancellationReason\}\}/g, '')
+      message = message.replace(/\{\{unavailableProducts\}\}/g, '')
+    }
+
     toast.success(`SMS sent to ${order.customerPhone}`, {
       description: message.substring(0, 100) + '...'
     })
   }
 
+  const getCancellationReasonText = (reason: CancellationReason): string => {
+    const reasonMap: Record<CancellationReason, string> = {
+      customer_request: 'Customer requested cancellation',
+      products_unavailable: 'Some products are not available',
+      payment_issue: 'Payment issue',
+      collection_time_unavailable: 'Collection time no longer available',
+      duplicate_order: 'Duplicate order',
+      other: 'Other reason'
+    }
+    return reasonMap[reason] || 'Order cancelled'
+  }
+
   const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
+    if (newStatus === 'cancelled') {
+      const order = orders?.find(o => o.id === orderId)
+      if (order) {
+        setOrderToCancel(order)
+        setCancellationDialogOpen(true)
+      }
+      return
+    }
+
     const order = orders?.find(o => o.id === orderId)
     
     setOrders((currentOrders = []) => 
@@ -114,10 +159,6 @@ export function AdminOrders() {
           eventType = 'order_collected'
           successMessage = 'Order marked as collected'
           break
-        case 'cancelled':
-          eventType = 'order_cancelled'
-          successMessage = 'Order cancelled'
-          break
       }
 
       if (eventType) {
@@ -128,6 +169,44 @@ export function AdminOrders() {
     }
     
     setSelectedOrder(null)
+  }
+
+  const handleCancelOrder = (
+    orderId: string,
+    reason: CancellationReason,
+    details: string,
+    unavailableItems: UnavailableItem[]
+  ) => {
+    const order = orders?.find(o => o.id === orderId)
+
+    setOrders((currentOrders = []) =>
+      currentOrders.map(o =>
+        o.id === orderId
+          ? {
+              ...o,
+              status: 'cancelled' as const,
+              cancellationReason: reason,
+              cancellationDetails: details,
+              unavailableItems: unavailableItems.length > 0 ? unavailableItems : undefined
+            }
+          : o
+      )
+    )
+
+    if (order) {
+      const updatedOrder = {
+        ...order,
+        cancellationReason: reason,
+        cancellationDetails: details,
+        unavailableItems: unavailableItems.length > 0 ? unavailableItems : undefined
+      }
+      sendNotification(updatedOrder, 'order_cancelled')
+      toast.success('Order cancelled and customer notified')
+    }
+
+    setSelectedOrder(null)
+    setCancellationDialogOpen(false)
+    setOrderToCancel(null)
   }
 
   const getStatusBadge = (status: Order['status']) => {
@@ -260,6 +339,39 @@ export function AdminOrders() {
               <p className="text-sm font-medium text-warning-foreground">
                 ID CHECK REQUIRED - Contains age-restricted items
               </p>
+            </div>
+          )}
+
+          {order.status === 'cancelled' && (
+            <div className="p-4 bg-destructive/10 border border-destructive rounded-lg space-y-2">
+              <div className="flex items-start gap-2">
+                <XIcon size={20} className="text-destructive flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-destructive mb-1">Order Cancelled</p>
+                  {order.cancellationReason && (
+                    <p className="text-sm text-muted-foreground">
+                      <strong>Reason:</strong> {getCancellationReasonText(order.cancellationReason)}
+                    </p>
+                  )}
+                  {order.cancellationDetails && (
+                    <p className="text-sm text-muted-foreground mt-1">
+                      <strong>Details:</strong> {order.cancellationDetails}
+                    </p>
+                  )}
+                  {order.unavailableItems && order.unavailableItems.length > 0 && (
+                    <div className="mt-2">
+                      <p className="text-sm font-medium text-destructive">Unavailable Items:</p>
+                      <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
+                        {order.unavailableItems.map((item, idx) => (
+                          <li key={idx}>
+                            {item.productName} (Qty: {item.quantity}) - {item.reason}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
@@ -465,6 +577,16 @@ export function AdminOrders() {
           />
         </TabsContent>
       </Tabs>
+
+      <OrderCancellationDialog
+        open={cancellationDialogOpen}
+        order={orderToCancel}
+        onClose={() => {
+          setCancellationDialogOpen(false)
+          setOrderToCancel(null)
+        }}
+        onConfirm={handleCancelOrder}
+      />
     </div>
   )
 }

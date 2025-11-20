@@ -92,6 +92,9 @@ export interface Order {
   createdAt: string
   collectedAt?: string
   notes?: string
+  cancellationReason?: CancellationReason
+  cancellationDetails?: string
+  unavailableItems?: UnavailableItem[]
 }
 
 export type OrderStatus = 
@@ -101,6 +104,21 @@ export type OrderStatus =
   | 'collected' 
   | 'completed' 
   | 'cancelled'
+
+export type CancellationReason = 
+  | 'customer_request'
+  | 'products_unavailable'
+  | 'payment_issue'
+  | 'collection_time_unavailable'
+  | 'duplicate_order'
+  | 'other'
+
+export interface UnavailableItem {
+  productId: string
+  productName: string
+  quantity: number
+  reason: string
+}
 
 export interface AuthCredentials {
   email: string
@@ -336,8 +354,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: Record<NotificationEventType, Notif
     id: 'template_order_cancelled',
     eventType: 'order_cancelled',
     subject: 'Order Cancelled - Kingshill Mart',
-    smsTemplate: 'Hi {{customerName}}, your order #{{orderNumber}} has been cancelled. If you have any questions, please contact us. We apologize for any inconvenience.',
-    emailTemplate: '<p>Hi {{customerName}},</p><p>Your order #{{orderNumber}} has been cancelled.</p><p>If you have any questions or concerns, please don\'t hesitate to contact us.</p><p>We apologize for any inconvenience.</p>',
+    smsTemplate: 'Hi {{customerName}}, your order #{{orderNumber}} has been cancelled. {{cancellationReason}}{{unavailableProducts}} If you have any questions, please contact us. We apologize for any inconvenience.',
+    emailTemplate: '<p>Hi {{customerName}},</p><p>Your order #{{orderNumber}} has been cancelled.</p><p><strong>Reason:</strong> {{cancellationReason}}</p>{{unavailableProducts}}<p>If you have any questions or concerns, please don\'t hesitate to contact us.</p><p>We apologize for any inconvenience.</p>',
     isActive: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { format, differenceInMinutes, parseISO } from 'date-fns'
 import { useKV } from '@github/spark/hooks'
-import { Package, Clock, CheckCircle, XCircle, Calendar, Warning, Phone, MapPin, Info } from '@phosphor-icons/react'
+import { Package, Clock, CheckCircle, XCircle, Calendar, Warning, Phone, MapPin, Info, X as XIcon } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,7 @@ import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Progress } from '@/components/ui/progress'
 import { useAuth } from '@/hooks/use-auth'
-import { Order } from '@/lib/types'
+import { Order, CancellationReason } from '@/lib/types'
 import { formatCurrency, formatDateTime } from '@/lib/cart-utils'
 
 interface MyOrdersPageProps {
@@ -121,6 +121,18 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
     }
   }
 
+  const getCancellationReasonText = (reason: CancellationReason): string => {
+    const reasonMap: Record<CancellationReason, string> = {
+      customer_request: 'Customer requested cancellation',
+      products_unavailable: 'Some products are not available',
+      payment_issue: 'Payment issue',
+      collection_time_unavailable: 'Collection time no longer available',
+      duplicate_order: 'Duplicate order',
+      other: 'Other reason'
+    }
+    return reasonMap[reason] || 'Order cancelled'
+  }
+
   return (
     <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8">
       <div className="max-w-4xl mx-auto">
@@ -189,6 +201,37 @@ export function MyOrdersPage({ onBackToShop }: MyOrdersPageProps) {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {order.status === 'cancelled' && (
+                      <Alert className="border-destructive bg-destructive/10">
+                        <XIcon size={18} className="text-destructive" />
+                        <AlertDescription className="ml-2">
+                          <p className="text-sm font-semibold text-destructive mb-1">Order Cancelled</p>
+                          {order.cancellationReason && (
+                            <p className="text-sm text-muted-foreground">
+                              <strong>Reason:</strong> {getCancellationReasonText(order.cancellationReason)}
+                            </p>
+                          )}
+                          {order.cancellationDetails && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              <strong>Details:</strong> {order.cancellationDetails}
+                            </p>
+                          )}
+                          {order.unavailableItems && order.unavailableItems.length > 0 && (
+                            <div className="mt-2">
+                              <p className="text-sm font-medium text-destructive">Unavailable Items:</p>
+                              <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
+                                {order.unavailableItems.map((item, idx) => (
+                                  <li key={idx}>
+                                    {item.productName} (Qty: {item.quantity}) - {item.reason}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
                     {timeInfo && order.status === 'ready_to_collect' && (
                       <Alert className={timeInfo.isOverdue ? 'border-destructive bg-destructive/10' : timeInfo.isSoon ? 'border-warning bg-warning/10' : 'border-primary bg-primary/5'}>
                         <Clock size={18} className={timeInfo.isOverdue ? 'text-destructive' : timeInfo.isSoon ? 'text-warning' : 'text-primary'} />
