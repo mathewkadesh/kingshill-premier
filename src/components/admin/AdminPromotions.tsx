@@ -275,10 +275,6 @@ export function AdminPromotions() {
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
         <TabsList className="grid w-full md:w-[500px] grid-cols-4">
-          <TabsTrigger value="templates">
-            <Gift className="mr-2 h-4 w-4" />
-            Templates
-          </TabsTrigger>
           <TabsTrigger value="coupons">
             <Tag className="mr-2 h-4 w-4" />
             Coupons
@@ -286,6 +282,10 @@ export function AdminPromotions() {
           <TabsTrigger value="campaigns">
             <Megaphone className="mr-2 h-4 w-4" />
             Campaigns
+          </TabsTrigger>
+          <TabsTrigger value="templates">
+            <Gift className="mr-2 h-4 w-4" />
+            Templates
           </TabsTrigger>
           <TabsTrigger value="analytics">
             <TrendUp className="mr-2 h-4 w-4" />
@@ -296,9 +296,9 @@ export function AdminPromotions() {
         <TabsContent value="templates" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Department Promotion Templates</CardTitle>
+              <CardTitle>Quick Start Templates</CardTitle>
               <CardDescription>
-                Quick-create promotions for specific departments like confectionery or frozen foods
+                Use these templates as a starting point - they'll create campaigns you can customize in the Campaigns tab
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -340,18 +340,54 @@ export function AdminPromotions() {
                 ))}
               </div>
               
-              <div className="mt-6 p-4 bg-muted rounded-lg">
-                <h4 className="font-semibold mb-2">💡 Pro Tip</h4>
-                <p className="text-sm text-muted-foreground">
-                  Create promotions for specific departments to target customer preferences. 
-                  Templates create campaigns that you can customize further in the Campaigns tab.
+              <div className="mt-6 p-4 bg-primary/10 border-2 border-primary/20 rounded-lg">
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Gift className="h-5 w-5" />
+                  How Templates Work
+                </h4>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Templates are quick-start options that create ready-to-use campaigns. After creating from a template:
                 </p>
+                <ul className="text-sm text-muted-foreground space-y-1 ml-4">
+                  <li>• Go to the <strong>Campaigns tab</strong> to see your new campaign</li>
+                  <li>• Click <strong>Edit</strong> to customize dates, discounts, and departments</li>
+                  <li>• Click <strong>Delete</strong> to remove campaigns you don't need</li>
+                </ul>
+                <div className="mt-3 pt-3 border-t">
+                  <p className="text-sm font-medium">Want completely custom promotions?</p>
+                  <p className="text-sm text-muted-foreground">
+                    Use the "Create Coupon" or "Create Campaign" buttons in the respective tabs instead!
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="coupons" className="space-y-4">
+          <Card className="bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-primary/10 rounded-lg">
+                  <Tag className="h-6 w-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold mb-2">Create Custom Coupon Codes</h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Coupons are discount codes that customers enter at checkout. You can create fully customized coupons with:
+                  </p>
+                  <ul className="text-sm text-muted-foreground space-y-1 ml-4">
+                    <li>• Custom code names (e.g., SUMMER20, WELCOME10)</li>
+                    <li>• Percentage or fixed amount discounts</li>
+                    <li>• Specific department restrictions</li>
+                    <li>• Minimum purchase requirements</li>
+                    <li>• Usage limits and validity periods</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="flex justify-between items-center">
             <p className="text-sm text-muted-foreground">
               {(coupons || []).length} coupon{(coupons || []).length !== 1 ? 's' : ''} created
@@ -360,7 +396,7 @@ export function AdminPromotions() {
               <DialogTrigger asChild>
                 <Button onClick={() => setEditingCoupon(null)}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Create Coupon
+                  Create Custom Coupon
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh]">
@@ -435,21 +471,27 @@ export function AdminPromotions() {
                         </div>
                         <div className="flex gap-2">
                           <Button
-                            variant="ghost"
-                            size="icon"
+                            variant="outline"
+                            size="sm"
                             onClick={() => {
                               setEditingCoupon(coupon)
                               setCouponDialogOpen(true)
                             }}
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil className="h-4 w-4 mr-2" />
+                            Edit
                           </Button>
                           <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDeleteCoupon(coupon.id)}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this coupon? This action cannot be undone.')) {
+                                handleDeleteCoupon(coupon.id)
+                              }
+                            }}
                           >
-                            <Trash className="h-4 w-4" />
+                            <Trash className="h-4 w-4 mr-2" />
+                            Delete
                           </Button>
                         </div>
                       </div>
@@ -527,6 +569,29 @@ export function AdminPromotions() {
         </TabsContent>
 
         <TabsContent value="campaigns" className="space-y-4">
+          <Card className="bg-gradient-to-r from-accent/5 to-primary/5 border-accent/20">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-accent/10 rounded-lg">
+                  <Megaphone className="h-6 w-6 text-accent" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold mb-2">Create Custom Sales Campaigns</h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Campaigns are automatic sales that apply to products without needing a code. You can create:
+                  </p>
+                  <ul className="text-sm text-muted-foreground space-y-1 ml-4">
+                    <li>• Percentage off sales (e.g., 20% off all confectionery)</li>
+                    <li>• Multi-buy deals (e.g., Buy 2 Get 1 Free)</li>
+                    <li>• Department-specific promotions</li>
+                    <li>• Scheduled campaigns with custom banners</li>
+                    <li>• Priority levels for stacking multiple offers</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="flex justify-between items-center">
             <p className="text-sm text-muted-foreground">
               {(campaigns || []).length} campaign{(campaigns || []).length !== 1 ? 's' : ''} created
@@ -535,7 +600,7 @@ export function AdminPromotions() {
               <DialogTrigger asChild>
                 <Button onClick={() => setEditingCampaign(null)}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Create Campaign
+                  Create Custom Campaign
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh]">
@@ -596,21 +661,27 @@ export function AdminPromotions() {
                         </div>
                         <div className="flex gap-2">
                           <Button
-                            variant="ghost"
-                            size="icon"
+                            variant="outline"
+                            size="sm"
                             onClick={() => {
                               setEditingCampaign(campaign)
                               setCampaignDialogOpen(true)
                             }}
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil className="h-4 w-4 mr-2" />
+                            Edit
                           </Button>
                           <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDeleteCampaign(campaign.id)}
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this campaign? This action cannot be undone.')) {
+                                handleDeleteCampaign(campaign.id)
+                              }
+                            }}
                           >
-                            <Trash className="h-4 w-4" />
+                            <Trash className="h-4 w-4 mr-2" />
+                            Delete
                           </Button>
                         </div>
                       </div>
