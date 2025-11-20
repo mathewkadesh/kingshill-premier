@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useSMSNotifications } from '@/hooks/use-sms-notifications'
-import { SMSNotification } from '@/lib/sms-notifications'
+import { SMSNotification } from '@/lib/types'
 
 export function AdminSMSNotifications() {
   const { notifications, getNotificationStats } = useSMSNotifications()
@@ -42,13 +42,13 @@ export function AdminSMSNotifications() {
   const getEventTypeBadge = (eventType: SMSNotification['eventType']) => {
     switch (eventType) {
       case 'order_placed':
-        return <Badge className="bg-success">Order Placed</Badge>
+        return <Badge className="bg-blue-500 text-white">Order Placed</Badge>
+      case 'order_preparing':
+        return <Badge className="bg-yellow-500 text-white">Preparing</Badge>
       case 'order_ready':
-        return <Badge className="bg-primary">Order Ready</Badge>
-      case 'collection_reminder':
-        return <Badge className="bg-warning text-warning-foreground">Reminder</Badge>
+        return <Badge className="bg-green-500 text-white">Ready to Collect</Badge>
       case 'order_collected':
-        return <Badge className="bg-success">Collected</Badge>
+        return <Badge className="bg-purple-500 text-white">Collected</Badge>
       case 'order_cancelled':
         return <Badge variant="destructive">Cancelled</Badge>
       default:

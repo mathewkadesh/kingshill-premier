@@ -239,7 +239,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       subtotal: cart.subtotal,
       vat: cart.vat,
       total: cart.total,
-      status: 'pending_collection',
+      status: 'pending',
       collectionDate: format(selectedDate, 'yyyy-MM-dd'),
       collectionTime: selectedTime,
       paymentMethod: paymentMethod === 'apple-pay' ? 'Apple Pay' : `Card ending ${cardDetails.number.slice(-4) || '****'}`,

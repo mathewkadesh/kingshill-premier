@@ -28,6 +28,7 @@ import { AdminTags } from '@/components/admin/AdminTags'
 import { AdminFirestoreSync } from '@/components/admin/AdminFirestoreSync'
 import { AdminLowStockMonitor } from '@/components/admin/AdminLowStockMonitor'
 import { AdminSMSNotifications } from '@/components/admin/AdminSMSNotifications'
+import { AdminNotificationTemplates } from '@/components/admin/AdminNotificationTemplates'
 import { CustomerDashboard } from '@/components/CustomerDashboard'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
@@ -35,7 +36,7 @@ import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
 type Page = 'home' | 'shop' | 'promotions' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin' | 'dashboard'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'sms-notifications' | 'reports' | 'theme' | 'firestore'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'sms-notifications' | 'notification-templates' | 'reports' | 'theme' | 'firestore'
 
 function App() {
   useInitData()
@@ -83,6 +84,8 @@ function App() {
         return <AdminPromotions />
       case 'sms-notifications':
         return <AdminSMSNotifications />
+      case 'notification-templates':
+        return <AdminNotificationTemplates />
       case 'reports':
         return <AdminReports />
       case 'theme':

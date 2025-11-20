@@ -20,7 +20,7 @@ export function AdminDashboard() {
     const today = new Date().toISOString().split('T')[0]
     
     const todayOrders = allOrders.filter(o => o.createdAt.startsWith(today))
-    const pendingOrders = allOrders.filter(o => o.status === 'pending_collection')
+    const pendingOrders = allOrders.filter(o => o.status === 'pending' || o.status === 'preparing' || o.status === 'ready_to_collect')
     const completedOrders = allOrders.filter(o => o.status === 'completed' || o.status === 'collected')
     const cancelledOrders = allOrders.filter(o => o.status === 'cancelled')
     

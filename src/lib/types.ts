@@ -95,7 +95,9 @@ export interface Order {
 }
 
 export type OrderStatus = 
-  | 'pending_collection' 
+  | 'pending' 
+  | 'preparing' 
+  | 'ready_to_collect' 
   | 'collected' 
   | 'completed' 
   | 'cancelled'
@@ -273,5 +275,71 @@ export interface SMSNotification {
   status: 'pending' | 'sent' | 'failed'
   sentAt?: string
   createdAt: string
-  eventType: 'order_placed' | 'order_ready' | 'collection_reminder' | 'order_collected' | 'order_cancelled'
+  eventType: NotificationEventType
+}
+
+export type NotificationEventType = 'order_placed' | 'order_preparing' | 'order_ready' | 'order_collected' | 'order_cancelled'
+
+export interface NotificationTemplate {
+  id: string
+  eventType: NotificationEventType
+  subject?: string
+  smsTemplate: string
+  emailTemplate?: string
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export const DEFAULT_NOTIFICATION_TEMPLATES: Record<NotificationEventType, NotificationTemplate> = {
+  order_placed: {
+    id: 'template_order_placed',
+    eventType: 'order_placed',
+    subject: 'Order Confirmation - Kingshill Mart',
+    smsTemplate: 'Hi {{customerName}}, your order #{{orderNumber}} has been placed successfully! Collect on {{collectionDate}} at {{collectionTime}}. Total: £{{total}}. Thank you!',
+    emailTemplate: '<p>Hi {{customerName}},</p><p>Your order #{{orderNumber}} has been confirmed!</p><p><strong>Collection Details:</strong><br>Date: {{collectionDate}}<br>Time: {{collectionTime}}</p><p><strong>Total:</strong> £{{total}}</p><p>Thank you for shopping with us!</p>',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  },
+  order_preparing: {
+    id: 'template_order_preparing',
+    eventType: 'order_preparing',
+    subject: 'Your Order is Being Prepared - Kingshill Mart',
+    smsTemplate: 'Hi {{customerName}}, great news! We\'re now preparing your order #{{orderNumber}}. It will be ready soon for collection on {{collectionDate}} at {{collectionTime}}.',
+    emailTemplate: '<p>Hi {{customerName}},</p><p>Your order #{{orderNumber}} is now being prepared by our team!</p><p>We\'ll notify you as soon as it\'s ready for collection.</p><p><strong>Collection Details:</strong><br>Date: {{collectionDate}}<br>Time: {{collectionTime}}</p>',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  },
+  order_ready: {
+    id: 'template_order_ready',
+    eventType: 'order_ready',
+    subject: 'Your Order is Ready to Collect - Kingshill Mart',
+    smsTemplate: 'Hi {{customerName}}, your order #{{orderNumber}} is ready for collection! Please collect on {{collectionDate}} at {{collectionTime}}. See you soon!',
+    emailTemplate: '<p>Hi {{customerName}},</p><p>Your order #{{orderNumber}} is ready to collect!</p><p><strong>Collection Details:</strong><br>Date: {{collectionDate}}<br>Time: {{collectionTime}}</p><p>Please bring this confirmation with you. If collecting age-restricted items, valid ID will be required.</p>',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  },
+  order_collected: {
+    id: 'template_order_collected',
+    eventType: 'order_collected',
+    subject: 'Thank You for Your Order - Kingshill Mart',
+    smsTemplate: 'Hi {{customerName}}, thank you for collecting order #{{orderNumber}}! We hope to see you again soon at Kingshill Mart.',
+    emailTemplate: '<p>Hi {{customerName}},</p><p>Thank you for collecting your order #{{orderNumber}}!</p><p>We appreciate your business and hope you enjoy your items.</p><p>See you again soon!</p>',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  },
+  order_cancelled: {
+    id: 'template_order_cancelled',
+    eventType: 'order_cancelled',
+    subject: 'Order Cancelled - Kingshill Mart',
+    smsTemplate: 'Hi {{customerName}}, your order #{{orderNumber}} has been cancelled. If you have any questions, please contact us. We apologize for any inconvenience.',
+    emailTemplate: '<p>Hi {{customerName}},</p><p>Your order #{{orderNumber}} has been cancelled.</p><p>If you have any questions or concerns, please don\'t hesitate to contact us.</p><p>We apologize for any inconvenience.</p>',
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  }
 }

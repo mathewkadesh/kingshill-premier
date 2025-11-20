@@ -13,7 +13,8 @@ import {
   TagSimple,
   Database,
   Warning,
-  ChatCircleDots
+  ChatCircleDots,
+  EnvelopeSimple
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -38,6 +39,7 @@ const MENU_ITEMS = [
   { id: 'banners', label: 'Banner Management', icon: ImageSquare },
   { id: 'promotions', label: 'Promotions & Discounts', icon: Tag },
   { id: 'sms-notifications', label: 'SMS Notifications', icon: ChatCircleDots },
+  { id: 'notification-templates', label: 'Notification Templates', icon: EnvelopeSimple },
   { id: 'reports', label: 'Analytics & Reports', icon: ChartLine },
   { id: 'theme', label: 'Theme Settings', icon: Palette },
   { id: 'firestore', label: 'Firestore Sync', icon: Database },

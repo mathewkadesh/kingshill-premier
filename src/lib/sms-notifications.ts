@@ -1,16 +1,4 @@
-import { Order } from './types'
-
-export interface SMSNotification {
-  id: string
-  orderId: string
-  orderNumber: string
-  phoneNumber: string
-  message: string
-  status: 'pending' | 'sent' | 'failed'
-  sentAt?: string
-  createdAt: string
-  eventType: 'order_placed' | 'order_ready' | 'collection_reminder' | 'order_collected' | 'order_cancelled'
-}
+import { Order, SMSNotification, NotificationEventType } from './types'
 
 export function formatPhoneNumber(phone: string): string {
   const cleaned = phone.replace(/\s/g, '').replace(/[^0-9+]/g, '')
@@ -30,18 +18,18 @@ export function formatPhoneNumber(phone: string): string {
   return cleaned
 }
 
-export function generateSMSMessage(eventType: SMSNotification['eventType'], order: Order): string {
+export function generateSMSMessage(eventType: NotificationEventType, order: Order): string {
   const baseMessage = `Kingshill Mart - Order #${order.orderNumber}`
   
   switch (eventType) {
     case 'order_placed':
       return `${baseMessage}\n\nThank you for your order! Your items will be ready for collection on ${new Date(order.collectionDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at ${order.collectionTime}.\n\nTotal: £${order.total.toFixed(2)}${order.requiresIdCheck ? '\n\n⚠️ ID Required: Please bring valid photo ID for age-restricted items.' : ''}\n\nKingshill Mart\n123 Kingshill Avenue`
     
+    case 'order_preparing':
+      return `${baseMessage}\n\nGreat news! We're now preparing your order. It will be ready for collection on ${new Date(order.collectionDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} at ${order.collectionTime}.\n\nKingshill Mart\n123 Kingshill Avenue`
+    
     case 'order_ready':
       return `${baseMessage}\n\nYour order is ready for collection! Please collect between ${order.collectionTime} today.\n\n${order.requiresIdCheck ? '⚠️ Remember to bring your photo ID.\n\n' : ''}Kingshill Mart\n123 Kingshill Avenue`
-    
-    case 'collection_reminder':
-      return `${baseMessage}\n\n⏰ Reminder: Your collection time was ${order.collectionTime}. We're holding your order but please collect soon to avoid storage fees.\n\nCall us if you need to arrange a new time.\n\nKingshill Mart\n123 Kingshill Avenue`
     
     case 'order_collected':
       return `${baseMessage}\n\nThank you for collecting your order! We hope to see you again soon.\n\n⭐ Rate your experience: [link]\n\nKingshill Mart`
@@ -80,7 +68,7 @@ export async function sendSMSNotification(
 
 export function createSMSNotification(
   order: Order,
-  eventType: SMSNotification['eventType']
+  eventType: NotificationEventType
 ): SMSNotification | null {
   const phoneNumber = order.customerPhone
   

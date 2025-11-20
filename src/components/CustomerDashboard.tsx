@@ -41,7 +41,7 @@ export function CustomerDashboard({ onBackToShop }: CustomerDashboardProps) {
   const dashboardStats = useMemo(() => {
     const totalOrders = userOrders.length
     const totalSpent = userOrders.reduce((sum, order) => sum + order.total, 0)
-    const pendingOrders = userOrders.filter(o => o.status === 'pending_collection').length
+    const pendingOrders = userOrders.filter(o => o.status === 'pending' || o.status === 'preparing' || o.status === 'ready_to_collect').length
     const completedOrders = userOrders.filter(o => o.status === 'completed' || o.status === 'collected').length
     
     const itemsPurchased = userOrders.reduce((sum, order) => 
@@ -80,10 +80,14 @@ export function CustomerDashboard({ onBackToShop }: CustomerDashboardProps) {
 
   const getStatusColor = (status: Order['status']) => {
     switch (status) {
-      case 'pending_collection':
-        return 'bg-warning text-warning-foreground'
+      case 'pending':
+        return 'bg-blue-500 text-white'
+      case 'preparing':
+        return 'bg-yellow-500 text-white'
+      case 'ready_to_collect':
+        return 'bg-green-500 text-white'
       case 'collected':
-        return 'bg-success text-success-foreground'
+        return 'bg-purple-500 text-white'
       case 'completed':
         return 'bg-primary text-primary-foreground'
       case 'cancelled':
@@ -95,7 +99,11 @@ export function CustomerDashboard({ onBackToShop }: CustomerDashboardProps) {
 
   const getStatusLabel = (status: Order['status']) => {
     switch (status) {
-      case 'pending_collection':
+      case 'pending':
+        return 'Order Placed'
+      case 'preparing':
+        return 'Preparing'
+      case 'ready_to_collect':
         return 'Ready for Collection'
       case 'collected':
         return 'Collected'

@@ -41,10 +41,14 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
 
   const getStatusIcon = (status: Order['status']) => {
     switch (status) {
-      case 'pending_collection':
-        return <Clock size={20} className="text-warning" weight="fill" />
+      case 'pending':
+        return <Clock size={20} className="text-blue-500" weight="fill" />
+      case 'preparing':
+        return <Package size={20} className="text-yellow-500" weight="fill" />
+      case 'ready_to_collect':
+        return <CheckCircle size={20} className="text-green-500" weight="fill" />
       case 'collected':
-        return <CheckCircle size={20} className="text-success" weight="fill" />
+        return <CheckCircle size={20} className="text-purple-500" weight="fill" />
       case 'completed':
         return <CheckCircle size={20} className="text-success" weight="fill" />
       case 'cancelled':
@@ -54,10 +58,14 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
 
   const getStatusBadge = (status: Order['status']) => {
     switch (status) {
-      case 'pending_collection':
-        return <Badge className="bg-warning text-warning-foreground">Ready for Collection</Badge>
+      case 'pending':
+        return <Badge className="bg-blue-500 text-white">Order Placed</Badge>
+      case 'preparing':
+        return <Badge className="bg-yellow-500 text-white">Preparing</Badge>
+      case 'ready_to_collect':
+        return <Badge className="bg-green-500 text-white">Ready for Collection</Badge>
       case 'collected':
-        return <Badge className="bg-success text-success-foreground">Collected</Badge>
+        return <Badge className="bg-purple-500 text-white">Collected</Badge>
       case 'completed':
         return <Badge className="bg-success text-success-foreground">Completed</Badge>
       case 'cancelled':
@@ -67,7 +75,11 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
 
   const getStatusDescription = (status: Order['status']) => {
     switch (status) {
-      case 'pending_collection':
+      case 'pending':
+        return 'Your order has been received and is being processed'
+      case 'preparing':
+        return 'We are currently preparing your order'
+      case 'ready_to_collect':
         return 'Your order is ready and waiting for you to collect'
       case 'collected':
         return 'Order has been picked up'
@@ -80,8 +92,12 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
 
   const getOrderProgress = (status: Order['status']) => {
     switch (status) {
-      case 'pending_collection':
+      case 'pending':
+        return 25
+      case 'preparing':
         return 50
+      case 'ready_to_collect':
+        return 75
       case 'collected':
       case 'completed':
         return 100
@@ -172,7 +188,7 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
         </Card>
 
         {searchedOrder && (
-          <Card className={searchedOrder.status === 'pending_collection' ? 'border-primary/30' : ''}>
+          <Card className={searchedOrder.status === 'ready_to_collect' || searchedOrder.status === 'preparing' ? 'border-primary/30' : ''}>
             <CardHeader>
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
@@ -196,7 +212,7 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              {searchedOrder.status === 'pending_collection' && (() => {
+              {searchedOrder.status === 'ready_to_collect' && (() => {
                 const timeInfo = getTimeUntilCollection(searchedOrder)
                 return (
                   <Alert className={timeInfo.isOverdue ? 'border-destructive bg-destructive/10' : timeInfo.isSoon ? 'border-warning bg-warning/10' : 'border-primary bg-primary/5'}>
@@ -301,7 +317,7 @@ export function OrderStatusLookupPage({ onBackToShop }: OrderStatusLookupPagePro
                 </div>
               </div>
 
-              {searchedOrder.status === 'pending_collection' && (
+              {(searchedOrder.status === 'ready_to_collect' || searchedOrder.status === 'preparing' || searchedOrder.status === 'pending') && (
                 <Alert className="border-primary/30 bg-primary/5">
                   <Info size={18} className="text-primary" />
                   <AlertDescription className="ml-2 text-sm">

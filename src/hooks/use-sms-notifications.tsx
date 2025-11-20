@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Order } from '@/lib/types'
+import { Order, SMSNotification } from '@/lib/types'
 import { 
-  SMSNotification, 
   createSMSNotification, 
   processSMSNotification 
 } from '@/lib/sms-notifications'
@@ -88,10 +87,24 @@ export function useAutoSMSNotifications() {
         let eventType: SMSNotification['eventType'] | null = null
 
         switch (order.status) {
-          case 'pending_collection':
+          case 'pending':
             if (!currentProcessed.has(`${order.id}-order_placed`)) {
               shouldSend = true
               eventType = 'order_placed'
+            }
+            break
+          
+          case 'preparing':
+            if (!currentProcessed.has(`${order.id}-preparing`)) {
+              shouldSend = true
+              eventType = 'order_preparing'
+            }
+            break
+          
+          case 'ready_to_collect':
+            if (!currentProcessed.has(`${order.id}-ready`)) {
+              shouldSend = true
+              eventType = 'order_ready'
             }
             break
           
