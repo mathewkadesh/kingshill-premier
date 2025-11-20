@@ -6,12 +6,16 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CalendarBlank, TrendUp, Package, ChartBar, Download } from '@phosphor-icons/react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { CalendarBlank, TrendUp, Package, ChartBar, Download, Eye, FileText, Users, ShoppingCart } from '@phosphor-icons/react'
 import { formatCurrency } from '@/lib/cart-utils'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Area, AreaChart } from 'recharts'
 import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { ReportPreview } from './ReportPreview'
 
-type DateRange = 'today' | 'week' | 'month' | 'year' | 'custom'
+type DateRange = 'today' | 'week' | 'month' | 'quarter' | 'year' | 'custom'
+type ReportType = 'sales' | 'customers' | 'products' | 'profit' | 'categories'
 
 export function AdminReports() {
   const [orders] = useKV<Order[]>('orders', [])
@@ -19,6 +23,8 @@ export function AdminReports() {
   const [dateRange, setDateRange] = useState<DateRange>('week')
   const [customStartDate, setCustomStartDate] = useState('')
   const [customEndDate, setCustomEndDate] = useState('')
+  const [previewDialogOpen, setPreviewDialogOpen] = useState(false)
+  const [selectedReportType, setSelectedReportType] = useState<ReportType>('sales')
 
   const getDateRangeFilter = () => {
     const now = new Date()
@@ -33,6 +39,9 @@ export function AdminReports() {
         break
       case 'month':
         startDate.setMonth(now.getMonth() - 1)
+        break
+      case 'quarter':
+        startDate.setMonth(now.getMonth() - 3)
         break
       case 'year':
         startDate.setFullYear(now.getFullYear() - 1)
@@ -208,6 +217,35 @@ export function AdminReports() {
     toast.success('Report exported successfully!')
   }
 
+  const handlePreviewReport = (reportType: ReportType) => {
+    setSelectedReportType(reportType)
+    setPreviewDialogOpen(true)
+  }
+
+  const customerData = useMemo(() => {
+    const customerMap: Record<string, { orders: number; spent: number; email: string }> = {}
+    
+    filteredOrders.forEach(order => {
+      const key = order.customerEmail
+      if (!customerMap[key]) {
+        customerMap[key] = { orders: 0, spent: 0, email: order.customerEmail }
+      }
+      customerMap[key].orders += 1
+      customerMap[key].spent += order.total
+    })
+
+    return Object.values(customerMap).sort((a, b) => b.spent - a.spent)
+  }, [filteredOrders])
+
+  const profitData = useMemo(() => {
+    return filteredOrders.map(order => ({
+      orderNumber: order.orderNumber,
+      revenue: order.total,
+      cost: order.total * 0.6,
+      profit: order.total * 0.4
+    }))
+  }, [filteredOrders])
+
   const COLORS = ['#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6']
 
   return (
@@ -231,6 +269,7 @@ export function AdminReports() {
                 <SelectItem value="today">Today</SelectItem>
                 <SelectItem value="week">Last 7 Days</SelectItem>
                 <SelectItem value="month">Last Month</SelectItem>
+                <SelectItem value="quarter">Last Quarter</SelectItem>
                 <SelectItem value="year">Last Year</SelectItem>
                 <SelectItem value="custom">Custom</SelectItem>
               </SelectContent>
@@ -270,6 +309,88 @@ export function AdminReports() {
           </CardContent>
         </Card>
       )}
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handlePreviewReport('sales')}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <ShoppingCart size={18} className="text-success" />
+              Sales Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground">Revenue, orders, trends</p>
+            <Button variant="outline" size="sm" className="mt-3 w-full">
+              <Eye size={14} className="mr-2" />
+              Preview
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handlePreviewReport('customers')}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <Users size={18} className="text-primary" />
+              Customer Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground">Top customers, spending</p>
+            <Button variant="outline" size="sm" className="mt-3 w-full">
+              <Eye size={14} className="mr-2" />
+              Preview
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handlePreviewReport('products')}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <Package size={18} className="text-accent" />
+              Product Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground">Best sellers, stock levels</p>
+            <Button variant="outline" size="sm" className="mt-3 w-full">
+              <Eye size={14} className="mr-2" />
+              Preview
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handlePreviewReport('profit')}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <TrendUp size={18} className="text-warning" />
+              Profit Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground">Margins, profitability</p>
+            <Button variant="outline" size="sm" className="mt-3 w-full">
+              <Eye size={14} className="mr-2" />
+              Preview
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => handlePreviewReport('categories')}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium flex items-center gap-2">
+              <ChartBar size={18} className="text-destructive" />
+              Category Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground">Performance by category</p>
+            <Button variant="outline" size="sm" className="mt-3 w-full">
+              <Eye size={14} className="mr-2" />
+              Preview
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -527,6 +648,25 @@ export function AdminReports() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={previewDialogOpen} onOpenChange={setPreviewDialogOpen}>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Report Preview</DialogTitle>
+          </DialogHeader>
+          <ReportPreview
+            reportType={selectedReportType}
+            dateRange={getDateRangeFilter()}
+            data={{
+              orders: filteredOrders,
+              products: products || [],
+              stats,
+              charts: { revenueByDate, topProducts, categoryPerformance }
+            }}
+            onClose={() => setPreviewDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
