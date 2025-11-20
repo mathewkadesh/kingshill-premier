@@ -1010,6 +1010,59 @@ function CampaignForm({
           <Separator />
 
           <div>
+            <Label>Apply to Specific Departments (Optional)</Label>
+            <p className="text-sm text-muted-foreground mb-3">
+              Leave empty to apply to all products, or select specific departments
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto border rounded-lg p-3">
+              {CATEGORIES.map((cat) => (
+                <div key={cat.value} className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id={`campaign-cat-${cat.value}`}
+                    checked={formData.applicableCategories?.includes(cat.value) || false}
+                    onChange={(e) => {
+                      const current = formData.applicableCategories || []
+                      if (e.target.checked) {
+                        setFormData({ 
+                          ...formData, 
+                          applicableCategories: [...current, cat.value] 
+                        })
+                      } else {
+                        setFormData({ 
+                          ...formData, 
+                          applicableCategories: current.filter(c => c !== cat.value) 
+                        })
+                      }
+                    }}
+                    className="rounded border-gray-300"
+                  />
+                  <label 
+                    htmlFor={`campaign-cat-${cat.value}`}
+                    className="text-sm cursor-pointer"
+                  >
+                    {cat.label}
+                  </label>
+                </div>
+              ))}
+            </div>
+            {formData.applicableCategories && formData.applicableCategories.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {formData.applicableCategories.map((catValue) => {
+                  const cat = CATEGORIES.find(c => c.value === catValue)
+                  return (
+                    <Badge key={catValue} variant="secondary">
+                      {cat?.label}
+                    </Badge>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          <Separator />
+
+          <div>
             <Label htmlFor="bannerText">Banner Text (Optional)</Label>
             <Input
               id="bannerText"
