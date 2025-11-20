@@ -1,4 +1,4 @@
-import { ShoppingCart, User, SignOut, Storefront, Package, ChartLine } from '@phosphor-icons/react'
+import { ShoppingCart, User, SignOut, Storefront, Package, ChartLine, Tag } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -18,7 +18,9 @@ interface HeaderProps {
   onAuthClick: () => void
   onOrdersClick: () => void
   onMyOrdersClick: () => void
+  onHomeClick: () => void
   onShopClick: () => void
+  onPromotionsClick: () => void
   onAboutClick: () => void
   onContactClick: () => void
   onDashboardClick?: () => void
@@ -26,7 +28,7 @@ interface HeaderProps {
   searchQuery?: string
 }
 
-export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClick, onShopClick, onAboutClick, onContactClick, onDashboardClick, onSearch, searchQuery }: HeaderProps) {
+export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClick, onHomeClick, onShopClick, onPromotionsClick, onAboutClick, onContactClick, onDashboardClick, onSearch, searchQuery }: HeaderProps) {
   const { itemCount } = useCart()
   const { user, logout, isAuthenticated } = useAuth()
 
@@ -47,7 +49,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex h-20 items-center justify-between gap-4">
           <button 
-            onClick={onShopClick}
+            onClick={onHomeClick}
             className="flex items-center gap-2 md:gap-3 hover:opacity-80 transition-opacity flex-shrink-0"
           >
             <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-primary flex items-center justify-center shadow-md">
@@ -76,7 +78,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
 
           <nav className="hidden md:flex items-center gap-6 flex-shrink-0">
             <button 
-              onClick={onShopClick}
+              onClick={onHomeClick}
               className="text-sm font-medium text-foreground hover:text-primary transition-colors"
             >
               Home
@@ -86,6 +88,13 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
               className="text-sm font-medium text-foreground hover:text-primary transition-colors"
             >
               Shop
+            </button>
+            <button 
+              onClick={onPromotionsClick}
+              className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+            >
+              <Tag size={18} weight="fill" />
+              Promotions
             </button>
             <button 
               onClick={onOrdersClick}

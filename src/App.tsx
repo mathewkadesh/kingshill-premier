@@ -7,7 +7,9 @@ import { useKV } from '@github/spark/hooks'
 import { Header } from '@/components/Header'
 import { CartSheet } from '@/components/CartSheet'
 import { AuthDialog } from '@/components/AuthDialog'
-import { ProductListingPage } from '@/components/ProductListingPage'
+import { HomePage } from '@/components/HomePage'
+import { ShopPage } from '@/components/ShopPage'
+import { PromotionsPage } from '@/components/PromotionsPage'
 import { CheckoutPage } from '@/components/CheckoutPage'
 import { MyOrdersPage } from '@/components/MyOrdersPage'
 import { OrderStatusLookupPage } from '@/components/OrderStatusLookupPage'
@@ -32,7 +34,7 @@ import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
-type Page = 'shop' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin' | 'dashboard'
+type Page = 'home' | 'shop' | 'promotions' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin' | 'dashboard'
 type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'sms-notifications' | 'reports' | 'theme' | 'firestore'
 
 function App() {
@@ -40,7 +42,7 @@ function App() {
   const [activeTheme] = useKV<SeasonalTheme>('active-theme', 'default')
   const [themeCustomizations] = useKV<Partial<Record<SeasonalTheme, Partial<ThemeColors>>>>('theme-customizations', {})
   
-  const [currentPage, setCurrentPage] = useState<Page>('shop')
+  const [currentPage, setCurrentPage] = useState<Page>('home')
   const [adminSection, setAdminSection] = useState<AdminSection>('dashboard')
   const [cartSheetOpen, setCartSheetOpen] = useState(false)
   const [authDialogOpen, setAuthDialogOpen] = useState(false)
@@ -58,7 +60,7 @@ function App() {
   }
 
   const handleCheckoutComplete = () => {
-    setCurrentPage('shop')
+    setCurrentPage('home')
   }
 
   const renderAdminContent = () => {
@@ -99,7 +101,7 @@ function App() {
           <AdminLayout
             activeSection={adminSection}
             onSectionChange={(section) => setAdminSection(section as AdminSection)}
-            onExitAdmin={() => setCurrentPage('shop')}
+            onExitAdmin={() => setCurrentPage('home')}
           >
             {renderAdminContent()}
           </AdminLayout>
@@ -118,7 +120,9 @@ function App() {
             onAuthClick={() => setAuthDialogOpen(true)}
             onOrdersClick={() => setCurrentPage('order-lookup')}
             onMyOrdersClick={() => setCurrentPage('orders')}
+            onHomeClick={() => setCurrentPage('home')}
             onShopClick={() => setCurrentPage('shop')}
+            onPromotionsClick={() => setCurrentPage('promotions')}
             onAboutClick={() => setCurrentPage('about')}
             onContactClick={() => setCurrentPage('contact')}
             onDashboardClick={() => setCurrentPage('dashboard')}
@@ -127,27 +131,29 @@ function App() {
           />
 
           <main>
-            {currentPage === 'shop' && <ProductListingPage searchQuery={searchQuery} />}
+            {currentPage === 'home' && <HomePage onShopNowClick={() => setCurrentPage('shop')} />}
+            {currentPage === 'shop' && <ShopPage searchQuery={searchQuery} />}
+            {currentPage === 'promotions' && <PromotionsPage onBackToShop={() => setCurrentPage('shop')} />}
             {currentPage === 'checkout' && (
               <CheckoutPage
                 onComplete={handleCheckoutComplete}
-                onBack={() => setCurrentPage('shop')}
+                onBack={() => setCurrentPage('home')}
               />
             )}
             {currentPage === 'orders' && (
-              <MyOrdersPage onBackToShop={() => setCurrentPage('shop')} />
+              <MyOrdersPage onBackToShop={() => setCurrentPage('home')} />
             )}
             {currentPage === 'order-lookup' && (
-              <OrderStatusLookupPage onBackToShop={() => setCurrentPage('shop')} />
+              <OrderStatusLookupPage onBackToShop={() => setCurrentPage('home')} />
             )}
             {currentPage === 'about' && (
-              <AboutPage onBackToShop={() => setCurrentPage('shop')} />
+              <AboutPage onBackToShop={() => setCurrentPage('home')} />
             )}
             {currentPage === 'contact' && (
-              <ContactPage onBackToShop={() => setCurrentPage('shop')} />
+              <ContactPage onBackToShop={() => setCurrentPage('home')} />
             )}
             {currentPage === 'dashboard' && (
-              <CustomerDashboard onBackToShop={() => setCurrentPage('shop')} />
+              <CustomerDashboard onBackToShop={() => setCurrentPage('home')} />
             )}
           </main>
 
