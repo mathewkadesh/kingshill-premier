@@ -188,6 +188,7 @@ export interface Coupon {
   endDate: string
   status: PromotionStatus
   isActive: boolean
+  images?: string[]
   createdAt: string
   updatedAt: string
 }
@@ -209,6 +210,7 @@ export interface SalesCampaign {
   priority: number
   bannerText?: string
   bannerColor?: string
+  images?: string[]
   createdAt: string
   updatedAt: string
 }

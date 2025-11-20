@@ -26,7 +26,9 @@ import {
   Users,
   ChartLineUp,
   Copy,
-  Check
+  Check,
+  X,
+  Image as ImageIcon
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Coupon, SalesCampaign, DiscountType, ProductCategory, PromotionStatus } from '@/lib/types'
@@ -560,6 +562,23 @@ export function AdminPromotions() {
                           </p>
                         </div>
                       )}
+                      
+                      {coupon.images && coupon.images.length > 0 && (
+                        <div className="mt-4 p-3 bg-muted rounded-lg">
+                          <p className="text-sm font-medium mb-2">Promotion Images:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {coupon.images.map((imageUrl, idx) => (
+                              <div key={idx} className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-border">
+                                <img 
+                                  src={imageUrl} 
+                                  alt={`Coupon image ${idx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )
@@ -751,6 +770,23 @@ export function AdminPromotions() {
                           {campaign.bannerText}
                         </div>
                       )}
+                      
+                      {campaign.images && campaign.images.length > 0 && (
+                        <div className="mt-4 p-3 bg-muted rounded-lg">
+                          <p className="text-sm font-medium mb-2">Promotion Images:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {campaign.images.map((imageUrl, idx) => (
+                              <div key={idx} className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-border">
+                                <img 
+                                  src={imageUrl} 
+                                  alt={`Campaign image ${idx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )
@@ -876,11 +912,29 @@ function CouponForm({
       endDate: formData.endDate!,
       status: 'active',
       isActive: formData.isActive !== undefined ? formData.isActive : true,
+      images: formData.images || [],
       createdAt: coupon?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }
 
     onSave(newCoupon)
+  }
+
+  const handleAddImage = () => {
+    const url = prompt('Enter image URL:')
+    if (url) {
+      setFormData({ 
+        ...formData, 
+        images: [...(formData.images || []), url] 
+      })
+    }
+  }
+
+  const handleRemoveImage = (index: number) => {
+    setFormData({ 
+      ...formData, 
+      images: (formData.images || []).filter((_, i) => i !== index) 
+    })
   }
 
   return (
@@ -1064,6 +1118,48 @@ function CouponForm({
             </div>
           </div>
 
+          <Separator />
+
+          <div>
+            <Label>Promotion Images (Optional)</Label>
+            <p className="text-sm text-muted-foreground mb-3">
+              Add images to showcase your promotion
+            </p>
+            
+            {formData.images && formData.images.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                {formData.images.map((imageUrl, idx) => (
+                  <div key={idx} className="relative group">
+                    <div className="relative w-full aspect-square rounded-lg overflow-hidden border-2 border-border">
+                      <img 
+                        src={imageUrl} 
+                        alt={`Image ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveImage(idx)}
+                        className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={handleAddImage}
+              className="w-full"
+            >
+              <ImageIcon className="mr-2 h-4 w-4" />
+              Add Image URL
+            </Button>
+          </div>
+
           <div className="flex items-center space-x-2">
             <Switch
               id="active"
@@ -1139,11 +1235,29 @@ function CampaignForm({
       priority: formData.priority || 1,
       bannerText: formData.bannerText,
       bannerColor: formData.bannerColor,
+      images: formData.images || [],
       createdAt: campaign?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }
 
     onSave(newCampaign)
+  }
+
+  const handleAddImage = () => {
+    const url = prompt('Enter image URL:')
+    if (url) {
+      setFormData({ 
+        ...formData, 
+        images: [...(formData.images || []), url] 
+      })
+    }
+  }
+
+  const handleRemoveImage = (index: number) => {
+    setFormData({ 
+      ...formData, 
+      images: (formData.images || []).filter((_, i) => i !== index) 
+    })
   }
 
   return (
@@ -1345,6 +1459,48 @@ function CampaignForm({
               value={formData.bannerColor || '#f3f4f6'}
               onChange={(e) => setFormData({ ...formData, bannerColor: e.target.value })}
             />
+          </div>
+
+          <Separator />
+
+          <div>
+            <Label>Promotion Images (Optional)</Label>
+            <p className="text-sm text-muted-foreground mb-3">
+              Add images to showcase your campaign
+            </p>
+            
+            {formData.images && formData.images.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                {formData.images.map((imageUrl, idx) => (
+                  <div key={idx} className="relative group">
+                    <div className="relative w-full aspect-square rounded-lg overflow-hidden border-2 border-border">
+                      <img 
+                        src={imageUrl} 
+                        alt={`Image ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveImage(idx)}
+                        className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={handleAddImage}
+              className="w-full"
+            >
+              <ImageIcon className="mr-2 h-4 w-4" />
+              Add Image URL
+            </Button>
           </div>
 
           <div className="flex items-center space-x-2">
