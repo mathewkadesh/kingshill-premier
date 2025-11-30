@@ -18,15 +18,17 @@ import {
   ArrowLeft,
   TrendUp,
   Receipt,
-  Clock
+  Clock,
+  Bell
 } from '@phosphor-icons/react'
 import { formatCurrency } from '@/lib/cart-utils'
 
 interface CustomerDashboardProps {
   onBackToShop: () => void
+  onNotificationPreferences?: () => void
 }
 
-export function CustomerDashboard({ onBackToShop }: CustomerDashboardProps) {
+export function CustomerDashboard({ onBackToShop, onNotificationPreferences }: CustomerDashboardProps) {
   const { user, logout } = useAuth()
   const [orders] = useKV<Order[]>('orders', [])
   const [activeTab, setActiveTab] = useState('overview')
@@ -410,6 +412,24 @@ export function CustomerDashboard({ onBackToShop }: CustomerDashboardProps) {
                   {user.role}
                 </Badge>
               </div>
+
+              {onNotificationPreferences && (
+                <>
+                  <Separator />
+
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">Settings</h3>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start"
+                      onClick={onNotificationPreferences}
+                    >
+                      <Bell size={18} className="mr-2" />
+                      Notification Preferences
+                    </Button>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

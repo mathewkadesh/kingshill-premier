@@ -20,7 +20,7 @@ export function useSMSNotifications() {
       return false
     }
 
-    const notification = createSMSNotification(order, eventType)
+    const notification = await createSMSNotification(order, eventType)
     
     if (!notification) {
       return false

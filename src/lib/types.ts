@@ -361,3 +361,66 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: Record<NotificationEventType, Notif
     updatedAt: new Date().toISOString()
   }
 }
+
+export interface CustomerNotificationPreferences {
+  userId: string
+  smsNotifications: {
+    orderPlaced: boolean
+    orderPreparing: boolean
+    orderReady: boolean
+    orderCollected: boolean
+    orderCancelled: boolean
+  }
+  emailNotifications: {
+    orderPlaced: boolean
+    orderPreparing: boolean
+    orderReady: boolean
+    orderCollected: boolean
+    orderCancelled: boolean
+  }
+  marketing: {
+    smsPromotions: boolean
+    emailPromotions: boolean
+    newProducts: boolean
+    specialOffers: boolean
+    weeklyDeals: boolean
+  }
+  preferences: {
+    quietHoursEnabled: boolean
+    quietHoursStart?: string
+    quietHoursEnd?: string
+    preferredContactMethod: 'sms' | 'email' | 'both'
+  }
+  updatedAt: string
+}
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: Omit<CustomerNotificationPreferences, 'userId'> = {
+  smsNotifications: {
+    orderPlaced: true,
+    orderPreparing: true,
+    orderReady: true,
+    orderCollected: true,
+    orderCancelled: true
+  },
+  emailNotifications: {
+    orderPlaced: true,
+    orderPreparing: false,
+    orderReady: true,
+    orderCollected: false,
+    orderCancelled: true
+  },
+  marketing: {
+    smsPromotions: false,
+    emailPromotions: true,
+    newProducts: false,
+    specialOffers: true,
+    weeklyDeals: false
+  },
+  preferences: {
+    quietHoursEnabled: false,
+    quietHoursStart: '22:00',
+    quietHoursEnd: '08:00',
+    preferredContactMethod: 'both'
+  },
+  updatedAt: new Date().toISOString()
+}

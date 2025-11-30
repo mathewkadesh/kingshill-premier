@@ -1,4 +1,5 @@
-import { Order, SMSNotification, NotificationEventType } from './types'
+import { Order, SMSNotification, NotificationEventType, CustomerNotificationPreferences } from './types'
+import { shouldSendNotification, shouldDelayNotification, getUserNotificationPreferences } from './notification-utils'
 
 export function formatPhoneNumber(phone: string): string {
   const cleaned = phone.replace(/\s/g, '').replace(/[^0-9+]/g, '')
@@ -66,15 +67,29 @@ export async function sendSMSNotification(
   }
 }
 
-export function createSMSNotification(
+export async function createSMSNotification(
   order: Order,
   eventType: NotificationEventType
-): SMSNotification | null {
+): Promise<SMSNotification | null> {
   const phoneNumber = order.customerPhone
   
   if (!phoneNumber) {
     console.warn(`Cannot send SMS for order ${order.orderNumber}: No phone number`)
     return null
+  }
+
+  if (order.customerId) {
+    const preferences = await getUserNotificationPreferences(order.customerId)
+    
+    if (!shouldSendNotification(preferences, eventType, 'sms')) {
+      console.log(`SMS notification skipped for order ${order.orderNumber}: User preferences`)
+      return null
+    }
+
+    if (shouldDelayNotification(preferences, eventType)) {
+      console.log(`SMS notification delayed for order ${order.orderNumber}: Quiet hours active`)
+      return null
+    }
   }
   
   const message = generateSMSMessage(eventType, order)
