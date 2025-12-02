@@ -31,6 +31,7 @@ import { AdminSMSNotifications } from '@/components/admin/AdminSMSNotifications'
 import { AdminNotificationTemplates } from '@/components/admin/AdminNotificationTemplates'
 import { AdminCustomerPreferences } from '@/components/admin/AdminCustomerPreferences'
 import { AdminMarketingCampaigns } from '@/components/admin/AdminMarketingCampaigns'
+import { AdminCampaignStats } from '@/components/admin/AdminCampaignStats'
 import { CustomerDashboard } from '@/components/CustomerDashboard'
 import { NotificationPreferences } from '@/components/NotificationPreferences'
 import { Button } from '@/components/ui/button'
@@ -39,7 +40,7 @@ import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
 type Page = 'home' | 'shop' | 'promotions' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin' | 'dashboard' | 'notifications'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'marketing-campaigns' | 'sms-notifications' | 'notification-templates' | 'customer-preferences' | 'reports' | 'theme' | 'firestore'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'marketing-campaigns' | 'campaign-stats' | 'sms-notifications' | 'notification-templates' | 'customer-preferences' | 'reports' | 'theme' | 'firestore'
 
 function App() {
   useInitData()
@@ -87,6 +88,8 @@ function App() {
         return <AdminPromotions />
       case 'marketing-campaigns':
         return <AdminMarketingCampaigns />
+      case 'campaign-stats':
+        return <AdminCampaignStats />
       case 'sms-notifications':
         return <AdminSMSNotifications />
       case 'notification-templates':
