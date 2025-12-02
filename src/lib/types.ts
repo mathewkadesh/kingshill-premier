@@ -424,3 +424,70 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: Omit<CustomerNotificationPreferen
   },
   updatedAt: new Date().toISOString()
 }
+
+export type MarketingCampaignType = 'promotional' | 'new_product' | 'weekly_deals' | 'special_offer' | 'seasonal' | 'custom'
+export type CampaignStatus = 'draft' | 'scheduled' | 'active' | 'completed' | 'cancelled'
+export type CampaignAudienceType = 'all' | 'marketing_opt_in' | 'specific_preference' | 'custom'
+export type CampaignDeliveryChannel = 'sms' | 'email' | 'both'
+
+export interface MarketingCampaign {
+  id: string
+  name: string
+  description: string
+  type: MarketingCampaignType
+  status: CampaignStatus
+  deliveryChannel: CampaignDeliveryChannel
+  audienceType: CampaignAudienceType
+  audienceFilters: {
+    smsPromotions?: boolean
+    emailPromotions?: boolean
+    newProducts?: boolean
+    specialOffers?: boolean
+    weeklyDeals?: boolean
+    customUserIds?: string[]
+  }
+  scheduledDate: string
+  scheduledTime: string
+  sendImmediately: boolean
+  content: {
+    smsMessage?: string
+    emailSubject?: string
+    emailBody?: string
+  }
+  linkedPromotion?: string
+  linkedProducts?: string[]
+  linkedCategories?: ProductCategory[]
+  estimatedAudience: number
+  actualRecipients?: number
+  sentCount?: number
+  failedCount?: number
+  deliveredAt?: string
+  createdAt: string
+  updatedAt: string
+  createdBy: string
+}
+
+export interface CampaignDeliveryLog {
+  id: string
+  campaignId: string
+  userId: string
+  userEmail: string
+  userName: string
+  userPhone?: string
+  channel: 'sms' | 'email'
+  status: 'pending' | 'sent' | 'delivered' | 'failed'
+  message: string
+  sentAt?: string
+  deliveredAt?: string
+  error?: string
+  createdAt: string
+}
+
+export interface CampaignStats {
+  totalCampaigns: number
+  scheduledCampaigns: number
+  activeCampaigns: number
+  completedCampaigns: number
+  totalRecipients: number
+  successRate: number
+}

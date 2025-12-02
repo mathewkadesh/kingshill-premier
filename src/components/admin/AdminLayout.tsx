@@ -15,7 +15,8 @@ import {
   Warning,
   ChatCircleDots,
   EnvelopeSimple,
-  Bell
+  Bell,
+  MegaphoneSimple
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -39,6 +40,7 @@ const MENU_ITEMS = [
   { id: 'tags', label: 'Product Tags', icon: TagSimple },
   { id: 'banners', label: 'Banner Management', icon: ImageSquare },
   { id: 'promotions', label: 'Promotions & Discounts', icon: Tag },
+  { id: 'marketing-campaigns', label: 'Marketing Campaigns', icon: MegaphoneSimple },
   { id: 'sms-notifications', label: 'SMS Notifications', icon: ChatCircleDots },
   { id: 'notification-templates', label: 'Notification Templates', icon: EnvelopeSimple },
   { id: 'customer-preferences', label: 'Customer Preferences', icon: Bell },
