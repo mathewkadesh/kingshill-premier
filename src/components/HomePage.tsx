@@ -3,7 +3,7 @@ import { Product, PromotionalBanner } from '@/lib/types'
 import { ProductSection } from '@/components/ProductSection'
 import { BannerCarousel } from '@/components/BannerCarousel'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, ShoppingBag } from '@phosphor-icons/react'
+import { ArrowRight, ShoppingBag, Clock, CalendarCheck, MapPin, ListChecks } from '@phosphor-icons/react'
 import { Card } from '@/components/ui/card'
 import { useMemo } from 'react'
 
@@ -93,6 +93,137 @@ export function HomePage({ onShopNowClick }: HomePageProps) {
               </div>
             </Card>
           )}
+        </div>
+      </section>
+
+      <section className="py-12 bg-muted/30">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="p-6 hover:shadow-lg transition-shadow bg-card">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-primary/10 rounded-xl">
+                  <Clock size={28} weight="duotone" className="text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-2">Opening Hours</h3>
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    <p className="font-medium text-foreground">Mon - Sat</p>
+                    <p>8:00 AM - 6:00 PM</p>
+                    <p className="font-medium text-foreground mt-2">Sunday</p>
+                    <p>Closed</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6 hover:shadow-lg transition-shadow bg-card">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-primary/10 rounded-xl">
+                  <CalendarCheck size={28} weight="duotone" className="text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-2">Collection Days</h3>
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    <p>Monday - Saturday</p>
+                    <p className="font-medium text-foreground mt-2">Collection Times:</p>
+                    <p>10:00 AM - 5:30 PM</p>
+                    <p className="text-xs mt-2 text-primary">Order by 2 PM for same-day collection</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6 hover:shadow-lg transition-shadow bg-card">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-primary/10 rounded-xl">
+                  <MapPin size={28} weight="duotone" className="text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-2">Our Location</h3>
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    <p className="font-medium text-foreground">Kingshill Mart</p>
+                    <p>123 Kingshill Road</p>
+                    <p>London, SW19 2AB</p>
+                    <p className="text-xs mt-2 text-primary">Serving local communities</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6 hover:shadow-lg transition-shadow bg-primary text-primary-foreground">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-white/20 rounded-xl">
+                  <ListChecks size={28} weight="duotone" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-2">How It Works</h3>
+                  <div className="text-sm space-y-1 opacity-90">
+                    <p>1. Browse & add to cart</p>
+                    <p>2. Choose collection time</p>
+                    <p>3. Pay securely online</p>
+                    <p>4. Collect your order</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 bg-background">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10">
+              <h2 className="text-3xl md:text-4xl font-bold mb-3">Simple Click & Collect</h2>
+              <p className="text-muted-foreground text-lg">Fresh groceries ready when you need them</p>
+            </div>
+            
+            <div className="grid md:grid-cols-4 gap-6">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <span className="text-3xl">🛒</span>
+                </div>
+                <h3 className="font-semibold text-lg mb-2">1. Shop Online</h3>
+                <p className="text-sm text-muted-foreground">Browse our wide selection of fresh groceries and add items to your cart</p>
+              </div>
+
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <span className="text-3xl">📅</span>
+                </div>
+                <h3 className="font-semibold text-lg mb-2">2. Pick Time</h3>
+                <p className="text-sm text-muted-foreground">Select your preferred collection date and time slot at checkout</p>
+              </div>
+
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <span className="text-3xl">💳</span>
+                </div>
+                <h3 className="font-semibold text-lg mb-2">3. Pay Secure</h3>
+                <p className="text-sm text-muted-foreground">Complete your payment online with our secure checkout system</p>
+              </div>
+
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <span className="text-3xl">✅</span>
+                </div>
+                <h3 className="font-semibold text-lg mb-2">4. Collect</h3>
+                <p className="text-sm text-muted-foreground">Pick up your order at your chosen time - we'll have it ready!</p>
+              </div>
+            </div>
+
+            <div className="mt-10 p-6 bg-muted/50 rounded-2xl border border-border">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-semibold text-lg mb-1">Questions about our service?</h3>
+                  <p className="text-sm text-muted-foreground">Contact us for more information or visit our FAQ section</p>
+                </div>
+                <Button size="lg" variant="outline" className="rounded-xl font-semibold">
+                  Get Help
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
