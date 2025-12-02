@@ -17,7 +17,8 @@ import {
   EnvelopeSimple,
   Bell,
   MegaphoneSimple,
-  ChartLineUp
+  ChartLineUp,
+  Broadcast
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -42,6 +43,7 @@ const MENU_ITEMS = [
   { id: 'banners', label: 'Banner Management', icon: ImageSquare },
   { id: 'promotions', label: 'Promotions & Discounts', icon: Tag },
   { id: 'marketing-campaigns', label: 'Marketing Campaigns', icon: MegaphoneSimple },
+  { id: 'campaign-monitor', label: 'Campaign Monitor', icon: Broadcast },
   { id: 'campaign-stats', label: 'Campaign Analytics', icon: ChartLineUp },
   { id: 'sms-notifications', label: 'SMS Notifications', icon: ChatCircleDots },
   { id: 'notification-templates', label: 'Notification Templates', icon: EnvelopeSimple },

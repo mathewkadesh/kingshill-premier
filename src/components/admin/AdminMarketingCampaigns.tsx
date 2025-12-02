@@ -21,8 +21,10 @@ import {
 } from '@phosphor-icons/react'
 import { MarketingCampaign, CampaignDeliveryLog, CustomerNotificationPreferences, User as UserType, CampaignStats } from '@/lib/types'
 import { getCampaignStatusColor, getCampaignTypeLabel } from '@/lib/marketing-campaigns'
+import { simulateCampaignDelivery } from '@/lib/campaign-simulator'
 import { CreateCampaignDialog } from './CreateCampaignDialog'
 import { CampaignDetailsDialog } from './CampaignDetailsDialog'
+import { DemoDataButton } from './DemoDataButton'
 import { toast } from 'sonner'
 import {
   AlertDialog,
@@ -132,7 +134,7 @@ export function AdminMarketingCampaigns() {
     toast.success('Campaign cancelled')
   }
 
-  const handleSendNow = (campaign: MarketingCampaign) => {
+  const handleSendNow = async (campaign: MarketingCampaign) => {
     if (campaign.status === 'completed' || campaign.status === 'cancelled') {
       toast.error('Cannot send a completed or cancelled campaign')
       return
@@ -143,15 +145,53 @@ export function AdminMarketingCampaigns() {
         c.id === campaign.id
           ? { 
               ...c, 
-              status: 'completed' as const, 
-              deliveredAt: new Date().toISOString(),
+              status: 'active' as const,
               updatedAt: new Date().toISOString() 
             }
           : c
       )
     )
 
-    toast.success(`Campaign "${campaign.name}" sent to ${campaign.estimatedAudience} recipients`)
+    toast.success(`Starting campaign delivery: "${campaign.name}"`)
+
+    await simulateCampaignDelivery(
+      campaign,
+      users || [],
+      preferences || {},
+      (log) => {
+        setDeliveryLogs((current) => {
+          const existing = (current || []).find(l => l.id === log.id)
+          if (existing) {
+            return (current || []).map(l => l.id === log.id ? log : l)
+          }
+          return [...(current || []), log]
+        })
+      },
+      () => {
+        const completedLogs = (deliveryLogs || []).filter(l => l.campaignId === campaign.id)
+        const actualRecipients = completedLogs.length
+        const sentCount = completedLogs.filter(l => l.status === 'sent' || l.status === 'delivered').length
+        const failedCount = completedLogs.filter(l => l.status === 'failed').length
+
+        setCampaigns((current) =>
+          (current || []).map(c =>
+            c.id === campaign.id
+              ? { 
+                  ...c, 
+                  status: 'completed' as const,
+                  deliveredAt: new Date().toISOString(),
+                  actualRecipients,
+                  sentCount,
+                  failedCount,
+                  updatedAt: new Date().toISOString() 
+                }
+              : c
+          )
+        )
+
+        toast.success(`Campaign completed! ${sentCount} delivered, ${failedCount} failed`)
+      }
+    )
   }
 
   return (
@@ -163,10 +203,13 @@ export function AdminMarketingCampaigns() {
             Create and manage scheduled marketing campaigns based on customer preferences
           </p>
         </div>
-        <Button onClick={handleCreateCampaign}>
-          <Plus size={18} className="mr-2" />
-          Create Campaign
-        </Button>
+        <div className="flex items-center gap-2">
+          <DemoDataButton />
+          <Button onClick={handleCreateCampaign}>
+            <Plus size={18} className="mr-2" />
+            Create Campaign
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -183,16 +226,29 @@ export function AdminMarketingCampaigns() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className={stats.activeCampaigns > 0 ? 'border-primary' : ''}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Recipients</CardTitle>
-            <PaperPlaneTilt className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">
+              {stats.activeCampaigns > 0 ? 'Sending Now' : 'Total Recipients'}
+            </CardTitle>
+            <PaperPlaneTilt className={`h-4 w-4 ${stats.activeCampaigns > 0 ? 'text-primary animate-pulse' : 'text-muted-foreground'}`} />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalRecipients.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">
-              Across all campaigns
-            </p>
+            {stats.activeCampaigns > 0 ? (
+              <>
+                <div className="text-2xl font-bold text-primary">{stats.activeCampaigns}</div>
+                <p className="text-xs text-primary">
+                  Campaign{stats.activeCampaigns > 1 ? 's' : ''} in progress
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">{stats.totalRecipients.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">
+                  Across all campaigns
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
 
