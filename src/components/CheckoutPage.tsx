@@ -49,6 +49,8 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const [couponCode, setCouponCode] = useState('')
   const [couponError, setCouponError] = useState<string | null>(null)
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false)
+  const [paymentError, setPaymentError] = useState<string | null>(null)
   
   const [guestInfo, setGuestInfo] = useState({
     name: '',
@@ -272,7 +274,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
     toast.success('Coupon removed')
   }
 
-  const handleProcessPayment = () => {
+  const handleProcessPayment = async () => {
     if (!isAuthenticated) {
       const guestErrors = validateGuestInfo()
       if (Object.keys(guestErrors).length > 0) {
@@ -289,46 +291,74 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       }
     }
 
-    const order: Order = {
-      id: generateId(),
-      orderNumber: generateOrderNumber(),
-      customerId: user?.id,
-      customerEmail: isAuthenticated && user ? user.email : guestInfo.email,
-      customerName: isAuthenticated && user ? user.name : guestInfo.name,
-      customerPhone: isAuthenticated && user?.phone ? user.phone : guestInfo.phone,
-      items: items,
-      subtotal: cart.subtotal,
-      vat: cart.vat,
-      total: cart.total,
-      status: 'pending',
-      collectionDate: format(selectedDate, 'yyyy-MM-dd'),
-      collectionTime: selectedTime,
-      paymentMethod: paymentMethod === 'apple-pay' ? 'Apple Pay' : `Card ending ${cardDetails.number.slice(-4) || '****'}`,
-      hasAgeRestricted: requiresIdCheck,
-      requiresIdCheck: requiresIdCheck,
-      createdAt: new Date().toISOString()
-    }
+    setIsProcessingPayment(true)
+    setPaymentError(null)
 
-    if (appliedCoupon) {
-      setAllCoupons((current = []) => 
-        current.map(c => 
-          c.id === appliedCoupon.id 
-            ? { ...c, timesUsed: c.timesUsed + 1 } 
-            : c
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1500))
+
+      const simulatePaymentFailure = Math.random() < 0.05
+
+      if (simulatePaymentFailure) {
+        throw new Error('PAYMENT_DECLINED')
+      }
+
+      const order: Order = {
+        id: generateId(),
+        orderNumber: generateOrderNumber(),
+        customerId: user?.id,
+        customerEmail: isAuthenticated && user ? user.email : guestInfo.email,
+        customerName: isAuthenticated && user ? user.name : guestInfo.name,
+        customerPhone: isAuthenticated && user?.phone ? user.phone : guestInfo.phone,
+        items: items,
+        subtotal: cart.subtotal,
+        vat: cart.vat,
+        total: cart.total,
+        status: 'pending',
+        collectionDate: format(selectedDate, 'yyyy-MM-dd'),
+        collectionTime: selectedTime,
+        paymentMethod: paymentMethod === 'apple-pay' ? 'Apple Pay' : `Card ending ${cardDetails.number.slice(-4) || '****'}`,
+        hasAgeRestricted: requiresIdCheck,
+        requiresIdCheck: requiresIdCheck,
+        createdAt: new Date().toISOString()
+      }
+
+      if (appliedCoupon) {
+        setAllCoupons((current = []) => 
+          current.map(c => 
+            c.id === appliedCoupon.id 
+              ? { ...c, timesUsed: c.timesUsed + 1 } 
+              : c
+          )
         )
-      )
-    }
+      }
 
-    setOrders((currentOrders = []) => [...currentOrders, order])
-    setCompletedOrder(order)
-    clearCart()
-    setStep('confirmation')
-    
-    if (order.customerPhone) {
-      sendNotification(order, 'order_placed')
+      setOrders((currentOrders = []) => [...currentOrders, order])
+      setCompletedOrder(order)
+      clearCart()
+      setStep('confirmation')
+      
+      if (order.customerPhone) {
+        sendNotification(order, 'order_placed')
+      }
+      
+      toast.success('Order placed successfully!')
+    } catch (error: any) {
+      let errorMessage = 'Payment failed. Please try again.'
+
+      if (error.message === 'PAYMENT_DECLINED') {
+        errorMessage = 'Your payment was declined. Please check your card details or try a different payment method.'
+      } else if (error.message === 'INSUFFICIENT_FUNDS') {
+        errorMessage = 'Insufficient funds. Please use a different payment method.'
+      } else if (error.message === 'NETWORK_ERROR') {
+        errorMessage = 'Network error. Please check your connection and try again.'
+      }
+
+      setPaymentError(errorMessage)
+      toast.error(errorMessage)
+    } finally {
+      setIsProcessingPayment(false)
     }
-    
-    toast.success('Order placed successfully!')
   }
 
   const handleFinish = () => {
@@ -360,13 +390,14 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
             </div>
             <CardTitle className="text-2xl">Order Confirmed!</CardTitle>
             <CardDescription>
-              Your order is confirmed and will be ready for collection. We'll call you if there are any issues.
+              Your order is confirmed and will be ready for collection. We've sent you a confirmation text message.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="bg-muted p-4 rounded-lg text-center">
               <p className="text-sm text-muted-foreground mb-1">Order Number</p>
               <p className="text-2xl font-bold text-primary">{completedOrder.orderNumber}</p>
+              <p className="text-xs text-muted-foreground mt-2">Keep this number for order lookup</p>
             </div>
 
             <div className="space-y-3">
@@ -424,11 +455,50 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
               </p>
             </div>
 
-            <div className="bg-muted/50 p-4 rounded-lg text-sm space-y-2">
-              <p className="font-medium">Collection Address:</p>
-              <p>Kingshill Mart</p>
-              <p>123 Kingshill Avenue</p>
-              <p>London, UK</p>
+            <Separator />
+
+            <div className="bg-muted/50 p-4 rounded-lg text-sm space-y-3">
+              <p className="font-semibold text-base">📍 Collection Location</p>
+              <div>
+                <p className="font-medium">Kingshill Mart</p>
+                <p>123 Kingshill Avenue</p>
+                <p>Nailsworth, Stroud</p>
+                <p>GL6 0AA, United Kingdom</p>
+              </div>
+              <a 
+                href="https://www.google.com/maps/search/?api=1&query=123+Kingshill+Avenue+Nailsworth+Stroud+GL6+0AA+UK" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-block text-primary hover:underline font-medium"
+              >
+                📱 Open in Google Maps →
+              </a>
+            </div>
+
+            <div className="bg-accent/50 p-4 rounded-lg text-sm space-y-3">
+              <p className="font-semibold text-base flex items-center gap-2">
+                🎒 What to Bring
+              </p>
+              <ul className="space-y-1.5 text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="text-primary mt-0.5">✓</span>
+                  <span>Your order number: <strong className="text-foreground">{completedOrder.orderNumber}</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary mt-0.5">✓</span>
+                  <span>This confirmation (email or text message)</span>
+                </li>
+                {requiresIdCheck && (
+                  <li className="flex items-start gap-2">
+                    <span className="text-warning mt-0.5">⚠</span>
+                    <span><strong className="text-foreground">Valid photo ID</strong> (driving licence, passport, or PASS card) - required for age-restricted items</span>
+                  </li>
+                )}
+                <li className="flex items-start gap-2">
+                  <span className="text-primary mt-0.5">✓</span>
+                  <span>Your phone (in case we need to call you)</span>
+                </li>
+              </ul>
             </div>
 
             <div className="bg-warning/10 border border-warning/30 p-4 rounded-lg text-sm space-y-2">
@@ -438,9 +508,13 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
               </p>
               <ul className="space-y-1 text-muted-foreground ml-6">
                 <li>• Late collection (2+ hours): £1.00 storage fee</li>
-                <li>• Not collected by closing: £2.50 restocking fee</li>
+                <li>• Not collected by closing (10 PM): £2.50 restocking fee</li>
                 {requiresIdCheck && <li>• Valid photo ID required for age-restricted items</li>}
               </ul>
+            </div>
+
+            <div className="text-center text-sm text-muted-foreground">
+              <p>Need help? Call us at <a href="tel:+441453123456" className="text-primary hover:underline font-medium">+44 1453 123 456</a></p>
             </div>
 
             <Button onClick={handleFinish} className="w-full" size="lg">
@@ -1351,14 +1425,48 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   </CardContent>
                 </Card>
 
+                {paymentError && (
+                  <Alert variant="destructive">
+                    <Warning size={20} />
+                    <AlertDescription className="ml-2">
+                      <strong>Payment Failed:</strong> {paymentError}
+                      <p className="mt-2 text-sm">
+                        Please try again or use a different payment method. Your order has not been placed.
+                      </p>
+                    </AlertDescription>
+                  </Alert>
+                )}
+
                 <div className="flex gap-4">
-                  <Button variant="outline" onClick={() => setStep('review')} className="w-32">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => {
+                      setStep('review')
+                      setPaymentError(null)
+                    }} 
+                    className="w-32"
+                    disabled={isProcessingPayment}
+                  >
                     <CaretLeft size={16} className="mr-2" />
                     Back
                   </Button>
-                  <Button onClick={handleProcessPayment} className="flex-1" size="lg">
-                    <CreditCard size={20} className="mr-2" />
-                    Complete Order - {formatCurrency(cart.total)}
+                  <Button 
+                    onClick={handleProcessPayment} 
+                    className="flex-1" 
+                    size="lg"
+                    disabled={isProcessingPayment}
+                  >
+                    {isProcessingPayment ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2" />
+                        Processing Payment...
+                      </>
+                    ) : (
+                      <>
+                        <CreditCard size={20} className="mr-2" />
+                        Complete Order - {formatCurrency(cart.total)}
+                      </>
+                    )}
                   </Button>
                 </div>
               </>

@@ -48,6 +48,7 @@ const MENU_ITEMS = [
   { id: 'sms-notifications', label: 'SMS Notifications', icon: ChatCircleDots },
   { id: 'notification-templates', label: 'Notification Templates', icon: EnvelopeSimple },
   { id: 'customer-preferences', label: 'Customer Preferences', icon: Bell },
+  { id: 'email-preview', label: 'Email Preview', icon: EnvelopeSimple },
   { id: 'reports', label: 'Analytics & Reports', icon: ChartLine },
   { id: 'theme', label: 'Theme Settings', icon: Palette },
   { id: 'firestore', label: 'Firestore Sync', icon: Database },

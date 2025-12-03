@@ -30,19 +30,23 @@ import { AdminLowStockMonitor } from '@/components/admin/AdminLowStockMonitor'
 import { AdminSMSNotifications } from '@/components/admin/AdminSMSNotifications'
 import { AdminNotificationTemplates } from '@/components/admin/AdminNotificationTemplates'
 import { AdminCustomerPreferences } from '@/components/admin/AdminCustomerPreferences'
+import { AdminEmailPreview } from '@/components/admin/AdminEmailPreview'
 import { AdminMarketingCampaigns } from '@/components/admin/AdminMarketingCampaigns'
 import { AdminCampaignStats } from '@/components/admin/AdminCampaignStats'
 import { CampaignMonitor } from '@/components/admin/CampaignMonitor'
 import { CustomerDashboard } from '@/components/CustomerDashboard'
 import { NotificationPreferences } from '@/components/NotificationPreferences'
 import { MobileCartButton } from '@/components/MobileCartButton'
+import { Footer } from '@/components/Footer'
+import { PolicyDialog } from '@/components/PolicyDialog'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme, ThemeColors } from '@/lib/types'
 import { applyTheme } from '@/lib/themes'
 
 type Page = 'home' | 'shop' | 'promotions' | 'checkout' | 'orders' | 'order-lookup' | 'about' | 'contact' | 'admin' | 'dashboard' | 'notifications'
-type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'marketing-campaigns' | 'campaign-monitor' | 'campaign-stats' | 'sms-notifications' | 'notification-templates' | 'customer-preferences' | 'reports' | 'theme' | 'firestore'
+type AdminSection = 'dashboard' | 'orders' | 'products' | 'stock' | 'low-stock-monitor' | 'tags' | 'banners' | 'promotions' | 'marketing-campaigns' | 'campaign-monitor' | 'campaign-stats' | 'sms-notifications' | 'notification-templates' | 'customer-preferences' | 'email-preview' | 'reports' | 'theme' | 'firestore'
+type PolicyType = 'terms' | 'privacy' | 'refund' | 'allergy'
 
 function App() {
   useInitData()
@@ -54,6 +58,8 @@ function App() {
   const [cartSheetOpen, setCartSheetOpen] = useState(false)
   const [authDialogOpen, setAuthDialogOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [policyDialogOpen, setPolicyDialogOpen] = useState(false)
+  const [selectedPolicy, setSelectedPolicy] = useState<PolicyType | null>(null)
 
   useEffect(() => {
     if (activeTheme) {
@@ -68,6 +74,11 @@ function App() {
 
   const handleCheckoutComplete = () => {
     setCurrentPage('home')
+  }
+
+  const handlePolicyClick = (policy: PolicyType) => {
+    setSelectedPolicy(policy)
+    setPolicyDialogOpen(true)
   }
 
   const renderAdminContent = () => {
@@ -100,6 +111,8 @@ function App() {
         return <AdminNotificationTemplates />
       case 'customer-preferences':
         return <AdminCustomerPreferences />
+      case 'email-preview':
+        return <AdminEmailPreview />
       case 'reports':
         return <AdminReports />
       case 'theme':
@@ -180,6 +193,8 @@ function App() {
             )}
           </main>
 
+          <Footer onPolicyClick={handlePolicyClick} />
+
           <div className="fixed bottom-6 right-6 z-50">
             <Button
               size="lg"
@@ -202,6 +217,15 @@ function App() {
           <AuthDialog
             open={authDialogOpen}
             onClose={() => setAuthDialogOpen(false)}
+          />
+
+          <PolicyDialog
+            open={policyDialogOpen}
+            onClose={() => {
+              setPolicyDialogOpen(false)
+              setSelectedPolicy(null)
+            }}
+            policyType={selectedPolicy}
           />
         </div>
         <Toaster />
