@@ -40,7 +40,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const [allProducts] = useKV<Product[]>('products', [])
   const [allCoupons, setAllCoupons] = useKV<Coupon[]>('coupons', [])
 
-  const [step, setStep] = useState<'collection' | 'payment' | 'confirmation'>('collection')
+  const [step, setStep] = useState<'collection' | 'review' | 'payment' | 'confirmation'>('collection')
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [selectedTime, setSelectedTime] = useState<string>('')
   const [paymentMethod, setPaymentMethod] = useState<'apple-pay' | 'saved-card' | 'new-card'>('apple-pay')
@@ -48,10 +48,12 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   const [slotCounts, setSlotCounts] = useState<Record<string, number>>({})
   const [couponCode, setCouponCode] = useState('')
   const [couponError, setCouponError] = useState<string | null>(null)
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
   
   const [guestInfo, setGuestInfo] = useState({
     name: '',
-    phone: ''
+    phone: '',
+    email: ''
   })
   
   const [agreedToTerms, setAgreedToTerms] = useState(false)
@@ -150,11 +152,88 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
   const availableTimeSlots = TIME_SLOTS.filter(isTimeSlotAvailable)
 
-  const handleContinueToPayment = () => {
+  const validateCollectionStep = () => {
+    const errors: Record<string, string> = {}
+    
     if (!selectedTime) {
-      toast.error('Please select a collection time')
+      errors.time = 'Please select a collection time slot'
+      toast.error('Please select a collection time slot')
+    }
+    
+    setValidationErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const handleContinueToReview = () => {
+    if (!validateCollectionStep()) {
       return
     }
+    setStep('review')
+  }
+
+  const validateGuestInfo = () => {
+    const errors: Record<string, string> = {}
+    
+    if (!guestInfo.name.trim()) {
+      errors.name = 'Please enter your full name'
+    }
+    
+    if (!guestInfo.phone.trim()) {
+      errors.phone = 'Please enter your contact number'
+    } else {
+      const phoneRegex = /^(\+44|0)[0-9]{10}$/
+      const cleanPhone = guestInfo.phone.replace(/\s/g, '')
+      if (!phoneRegex.test(cleanPhone)) {
+        errors.phone = 'Please enter a valid UK phone number (e.g., 07123456789)'
+      }
+    }
+    
+    if (guestInfo.email && guestInfo.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(guestInfo.email)) {
+        errors.email = 'Please enter a valid email address'
+      }
+    }
+    
+    setValidationErrors(errors)
+    return errors
+  }
+
+  const validateCardDetails = () => {
+    const errors: Record<string, string> = {}
+    
+    if (!cardDetails.number) {
+      errors.cardNumber = 'Please enter your card number'
+    } else if (cardDetails.number.replace(/\s/g, '').length !== 16) {
+      errors.cardNumber = 'Please enter a valid 16-digit card number'
+    }
+    
+    if (!cardDetails.name.trim()) {
+      errors.cardName = 'Please enter the cardholder name'
+    }
+    
+    if (!cardDetails.expiry) {
+      errors.cardExpiry = 'Please enter the expiry date'
+    } else if (!/^\d{2}\/\d{2}$/.test(cardDetails.expiry)) {
+      errors.cardExpiry = 'Please use MM/YY format'
+    }
+    
+    if (!cardDetails.cvv) {
+      errors.cardCVV = 'Please enter the CVV'
+    } else if (cardDetails.cvv.length !== 3) {
+      errors.cardCVV = 'CVV must be 3 digits'
+    }
+    
+    setValidationErrors(errors)
+    return errors
+  }
+
+  const handleContinueToPayment = () => {
+    if (!agreedToTerms) {
+      toast.error('Please agree to the collection terms and conditions')
+      return
+    }
+    
     setStep('payment')
   }
 
@@ -194,36 +273,18 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
   }
 
   const handleProcessPayment = () => {
-    if (!isAuthenticated && (!guestInfo.name || !guestInfo.phone)) {
-      toast.error('Please provide your name and contact number')
-      return
-    }
-
-    if (!isAuthenticated && guestInfo.phone) {
-      const phoneRegex = /^(\+44|0)[0-9]{10}$/
-      const cleanPhone = guestInfo.phone.replace(/\s/g, '')
-      if (!phoneRegex.test(cleanPhone)) {
-        toast.error('Please enter a valid UK phone number')
+    if (!isAuthenticated) {
+      const guestErrors = validateGuestInfo()
+      if (Object.keys(guestErrors).length > 0) {
+        toast.error('Please fill in all required contact information')
         return
       }
-    }
-
-    if (!agreedToTerms) {
-      toast.error('Please agree to the collection terms and conditions')
-      return
     }
 
     if (paymentMethod === 'new-card') {
-      if (!cardDetails.number || !cardDetails.name || !cardDetails.expiry || !cardDetails.cvv) {
-        toast.error('Please fill in all card details')
-        return
-      }
-      if (cardDetails.number.replace(/\s/g, '').length !== 16) {
-        toast.error('Please enter a valid 16-digit card number')
-        return
-      }
-      if (cardDetails.cvv.length !== 3) {
-        toast.error('Please enter a valid 3-digit CVV')
+      const cardErrors = validateCardDetails()
+      if (Object.keys(cardErrors).length > 0) {
+        toast.error('Please check your card details and try again')
         return
       }
     }
@@ -232,7 +293,7 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
       id: generateId(),
       orderNumber: generateOrderNumber(),
       customerId: user?.id,
-      customerEmail: isAuthenticated && user ? user.email : '',
+      customerEmail: isAuthenticated && user ? user.email : guestInfo.email,
       customerName: isAuthenticated && user ? user.name : guestInfo.name,
       customerPhone: isAuthenticated && user?.phone ? user.phone : guestInfo.phone,
       items: items,
@@ -395,10 +456,25 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
     <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8">
       <div className="max-w-6xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold mb-2">Checkout</h1>
-          <p className="text-muted-foreground">
-            {step === 'collection' ? 'Choose your collection time' : 'Complete your payment'}
-          </p>
+          <div className="flex items-center gap-4 mb-4">
+            <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full">
+              <CaretLeft size={24} />
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold mb-1">Checkout</h1>
+              <div className="flex items-center gap-2">
+                <Badge variant={step === 'collection' ? 'default' : 'secondary'} className="text-xs">
+                  1. Collection Time
+                </Badge>
+                <Badge variant={step === 'review' ? 'default' : 'secondary'} className="text-xs">
+                  2. Review Order
+                </Badge>
+                <Badge variant={step === 'payment' ? 'default' : 'secondary'} className="text-xs">
+                  3. Payment
+                </Badge>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -416,13 +492,27 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    <Alert className="bg-primary/5 border-primary/20">
+                      <Info size={20} className="text-primary" />
+                      <AlertDescription className="ml-2">
+                        <strong>Collection Hours:</strong> 4:00 PM - 10:00 PM daily. 
+                        Select a convenient 30-minute time slot for your order pickup.
+                      </AlertDescription>
+                    </Alert>
+
                     <div>
-                      <Label className="mb-2 block">Select Date</Label>
+                      <Label className="mb-2 block font-semibold">Select Date</Label>
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Choose when you'd like to collect your order (up to 14 days in advance)
+                      </p>
                       <Select 
                         value={format(selectedDate, 'yyyy-MM-dd')} 
-                        onValueChange={(value) => setSelectedDate(new Date(value))}
+                        onValueChange={(value) => {
+                          setSelectedDate(new Date(value))
+                          setSelectedTime('')
+                        }}
                       >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger className="w-full h-12 text-base">
                           <SelectValue placeholder="Choose a date" />
                         </SelectTrigger>
                         <SelectContent>
@@ -437,46 +527,64 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
                     <div>
                       <Label className="mb-3 block">
-                        Select Time Slot (4PM - 10PM)
+                        Select Time Slot
                       </Label>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        Maximum 10 orders per time slot. Slots remaining shown below.
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Choose your preferred collection time. Each slot can accommodate up to 10 orders.
                       </p>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                         {TIME_SLOTS.map((time) => {
                           const slotCount = slotCounts[time] || 0
                           const remaining = MAX_ORDERS_PER_SLOT - slotCount
                           const isAvailable = isTimeSlotAvailable(time)
                           const isFull = slotCount >= MAX_ORDERS_PER_SLOT
                           
+                          const isToday = format(selectedDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
+                          const isPast = isToday && (() => {
+                            const now = new Date()
+                            const [hours, minutes] = time.split(':').map(Number)
+                            const slotTime = setMinutes(setHours(new Date(), hours), minutes)
+                            return isBefore(slotTime, now)
+                          })()
+                          
                           return (
                             <div key={time} className="relative">
                               <Button
                                 variant={selectedTime === time ? 'default' : 'outline'}
-                                size="sm"
+                                size="lg"
                                 onClick={() => isAvailable && setSelectedTime(time)}
                                 disabled={!isAvailable}
-                                className="font-mono w-full"
+                                className={`font-mono w-full h-14 text-base ${
+                                  selectedTime === time ? 'ring-2 ring-primary ring-offset-2' : ''
+                                } ${
+                                  !isAvailable ? 'opacity-40' : ''
+                                }`}
                               >
-                                {time}
+                                <div className="flex flex-col items-center">
+                                  <span className="font-semibold">{time}</span>
+                                  {isAvailable && remaining <= 3 && (
+                                    <span className="text-xs mt-0.5 opacity-80">
+                                      {remaining} left
+                                    </span>
+                                  )}
+                                  {isFull && (
+                                    <span className="text-xs mt-0.5">Full</span>
+                                  )}
+                                  {isPast && !isFull && (
+                                    <span className="text-xs mt-0.5">Past</span>
+                                  )}
+                                </div>
                               </Button>
-                              {isAvailable && remaining <= 3 && (
-                                <Badge 
-                                  variant={remaining === 0 ? 'destructive' : 'secondary'} 
-                                  className="absolute -top-2 -right-2 text-xs px-1 py-0"
-                                >
-                                  {remaining}
-                                </Badge>
-                              )}
-                              {isFull && (
-                                <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-muted-foreground bg-muted/50 rounded">
-                                  Full
-                                </span>
-                              )}
                             </div>
                           )
                         })}
                       </div>
+                      {!selectedTime && validationErrors.time && (
+                        <p className="text-sm text-destructive flex items-center gap-1 mt-3">
+                          <Warning size={14} />
+                          {validationErrors.time}
+                        </p>
+                      )}
                     </div>
 
                     {selectedTime && (
@@ -510,10 +618,265 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                 </Card>
 
                 <div className="flex gap-4">
-                  <Button variant="outline" onClick={onBack}>
-                    Back to Basket
+                  <Button variant="outline" onClick={onBack} className="w-32">
+                    <CaretLeft size={16} className="mr-2" />
+                    Back
                   </Button>
-                  <Button onClick={handleContinueToPayment} className="flex-1">
+                  <Button onClick={handleContinueToReview} className="flex-1" size="lg">
+                    Continue to Review
+                  </Button>
+                </div>
+              </>
+            )}
+
+            {step === 'review' && (
+              <>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <CheckCircle size={24} className="text-primary" />
+                      Review Your Order
+                    </CardTitle>
+                    <CardDescription>
+                      Please check all details before proceeding to payment
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="font-semibold mb-3 flex items-center gap-2">
+                          <Clock size={20} className="text-primary" />
+                          Collection Details
+                        </h3>
+                        <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
+                          <div className="flex items-start justify-between">
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Collection Date</p>
+                              <p className="text-lg font-semibold">
+                                {format(selectedDate, 'EEEE, d MMMM yyyy')}
+                              </p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setStep('collection')}
+                            >
+                              Edit
+                            </Button>
+                          </div>
+                          <Separator />
+                          <div className="flex items-start justify-between">
+                            <div className="space-y-1">
+                              <p className="text-sm text-muted-foreground">Collection Time</p>
+                              <p className="text-2xl font-bold text-primary">{selectedTime}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Separator />
+
+                      <div>
+                        <h3 className="font-semibold mb-3">Order Items</h3>
+                        <div className="space-y-3">
+                          {items.map((item) => (
+                            <div
+                              key={item.product.id}
+                              className="flex items-center gap-4 p-3 border rounded-lg bg-card"
+                            >
+                              <div className="w-16 h-16 bg-muted rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                {item.product.imageUrl ? (
+                                  <img
+                                    src={item.product.imageUrl}
+                                    alt={item.product.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-2xl">🛒</span>
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h4 className="font-medium truncate">{item.product.name}</h4>
+                                <p className="text-sm text-muted-foreground">
+                                  Quantity: {item.quantity}
+                                </p>
+                                {item.product.isAgeRestricted && (
+                                  <Badge variant="secondary" className="mt-1 text-xs">
+                                    <Warning size={12} className="mr-1" />
+                                    18+ ID Required
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <p className="font-semibold">
+                                  {formatCurrency(item.product.price * item.quantity)}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  {formatCurrency(item.product.price)} each
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <Separator />
+
+                      <div>
+                        <h3 className="font-semibold mb-3">Order Total</h3>
+                        <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Subtotal</span>
+                            <span className="font-medium">{formatCurrency(cart.subtotal)}</span>
+                          </div>
+                          {cart.discounts && cart.discounts.length > 0 && (
+                            <>
+                              {cart.discounts.map((discount) => (
+                                <div key={discount.id} className="flex justify-between text-sm">
+                                  <span className="flex items-center gap-1.5 text-success">
+                                    <Tag size={14} weight="fill" />
+                                    <span>{discount.name}</span>
+                                  </span>
+                                  <span className="font-semibold text-success">
+                                    -{formatCurrency(discount.discountAmount)}
+                                  </span>
+                                </div>
+                              ))}
+                            </>
+                          )}
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">VAT (included)</span>
+                            <span className="font-medium">{formatCurrency(cart.vat)}</span>
+                          </div>
+                          <Separator />
+                          <div className="flex justify-between text-xl font-bold">
+                            <span>Total</span>
+                            <span className="text-primary">{formatCurrency(cart.total)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {requiresIdCheck && (
+                      <Alert className="border-warning bg-warning/10">
+                        <Warning size={20} className="text-warning" />
+                        <AlertDescription className="ml-2">
+                          <strong>ID Required:</strong> Your order contains age-restricted items. 
+                          Valid photo ID will be required at collection.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card className="border-primary/30">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Info size={20} />
+                      Collection Terms & Conditions
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3 text-sm">
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-foreground">Collection Requirements:</h4>
+                        <ul className="space-y-1 text-muted-foreground ml-4">
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>You must collect your order within your selected 30-minute time slot</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Valid photo ID is <strong className="text-foreground">required</strong> for all orders containing age-restricted items (alcohol, cigarettes, vapes)</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Accepted ID: UK driving licence, passport, or PASS-accredited ID card</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Please bring your order number for quick collection</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <Separator />
+
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-foreground">Late Collection Policy:</h4>
+                        <ul className="space-y-1 text-muted-foreground ml-4">
+                          <li className="flex gap-2">
+                            <span className="text-warning">•</span>
+                            <span>If you don't arrive within 1 hour of your collection time, we will call you to confirm</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-warning">•</span>
+                            <span>Orders not collected within 2 hours will incur a <strong className="text-foreground">£1.00 storage fee</strong></span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-destructive">•</span>
+                            <span>Orders not collected by store closing (10:00 PM) will be cancelled with a <strong className="text-foreground">£2.50 restocking fee</strong> deducted from your refund</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <Separator />
+
+                      <div className="space-y-2">
+                        <h4 className="font-semibold text-foreground">Important Notes:</h4>
+                        <ul className="space-y-1 text-muted-foreground ml-4">
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>We reserve the right to refuse age-restricted sales if adequate ID is not provided</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>Chilled and frozen items must be collected within the designated time slot to ensure quality</span>
+                          </li>
+                          <li className="flex gap-2">
+                            <span className="text-primary">•</span>
+                            <span>If an item is unavailable, we'll contact you for a suitable substitution or refund</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-4 bg-primary/5 rounded-lg border-2 border-primary/20">
+                      <Checkbox 
+                        id="terms" 
+                        checked={agreedToTerms}
+                        onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                        className="mt-1"
+                      />
+                      <Label 
+                        htmlFor="terms" 
+                        className="text-sm font-medium cursor-pointer leading-relaxed"
+                      >
+                        I have read and agree to the Click & Collect terms and conditions, including ID requirements for age-restricted items and late collection fees
+                      </Label>
+                    </div>
+
+                    {!agreedToTerms && (
+                      <Alert variant="destructive" className="py-2">
+                        <AlertDescription className="text-sm">
+                          You must agree to the terms and conditions to proceed
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <div className="flex gap-4">
+                  <Button variant="outline" onClick={() => setStep('collection')} className="w-32">
+                    <CaretLeft size={16} className="mr-2" />
+                    Back
+                  </Button>
+                  <Button 
+                    onClick={handleContinueToPayment} 
+                    className="flex-1" 
+                    size="lg"
+                    disabled={!agreedToTerms}
+                  >
                     Continue to Payment
                   </Button>
                 </div>
@@ -522,6 +885,33 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
 
             {step === 'payment' && (
               <>
+                <Card className="bg-primary/5 border-primary/20">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Order Ready for Payment</CardTitle>
+                    <CardDescription>
+                      Collecting on {format(selectedDate, 'EEEE, d MMMM')} at {selectedTime}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-muted-foreground mb-1">Total Amount</p>
+                        <p className="text-3xl font-bold text-primary">{formatCurrency(cart.total)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {items.length} {items.length === 1 ? 'item' : 'items'} • VAT included
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setStep('review')}
+                      >
+                        Review Order
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
                 {suggestedProducts.length > 0 && (
                   <Card className="border-primary/20 bg-primary/5">
                     <CardHeader>
@@ -733,33 +1123,94 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                       Payment Method
                     </CardTitle>
                     <CardDescription>
-                      Select how you'd like to pay
+                      Select how you'd like to pay - your payment is secure
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    <Alert className="bg-success/5 border-success/20">
+                      <CheckCircle size={18} className="text-success" />
+                      <AlertDescription className="ml-2 text-sm">
+                        <strong>Secure Payment:</strong> Your card details are encrypted and never stored on our servers
+                      </AlertDescription>
+                    </Alert>
                     {!isAuthenticated && (
-                      <div className="space-y-3 p-4 bg-muted rounded-lg">
-                        <Label>Guest Checkout - Contact Information</Label>
-                        <div className="space-y-2">
-                          <input
-                            type="text"
-                            placeholder="Full Name"
-                            value={guestInfo.name}
-                            onChange={(e) => setGuestInfo({ ...guestInfo, name: e.target.value })}
-                            className="w-full px-3 py-2 rounded-md border"
-                            required
-                          />
-                          <input
-                            type="tel"
-                            placeholder="Contact Number (e.g., 07123456789)"
-                            value={guestInfo.phone}
-                            onChange={(e) => setGuestInfo({ ...guestInfo, phone: e.target.value })}
-                            className="w-full px-3 py-2 rounded-md border"
-                            required
-                          />
-                          <p className="text-xs text-muted-foreground">
-                            We'll call you if there are any issues with your order or if you don't arrive within the pickup window.
-                          </p>
+                      <div className="space-y-3 p-4 bg-muted rounded-lg border">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Info size={18} className="text-primary" />
+                          <Label className="font-semibold">Guest Checkout - Contact Information</Label>
+                        </div>
+                        <div className="space-y-3">
+                          <div className="space-y-1.5">
+                            <Label htmlFor="guest-name">
+                              Full Name <span className="text-destructive">*</span>
+                            </Label>
+                            <Input
+                              id="guest-name"
+                              type="text"
+                              placeholder="John Smith"
+                              value={guestInfo.name}
+                              onChange={(e) => {
+                                setGuestInfo({ ...guestInfo, name: e.target.value })
+                                setValidationErrors({ ...validationErrors, name: '' })
+                              }}
+                              className={validationErrors.name ? 'border-destructive' : ''}
+                            />
+                            {validationErrors.name && (
+                              <p className="text-xs text-destructive flex items-center gap-1">
+                                <Warning size={12} />
+                                {validationErrors.name}
+                              </p>
+                            )}
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="guest-phone">
+                              Contact Number <span className="text-destructive">*</span>
+                            </Label>
+                            <Input
+                              id="guest-phone"
+                              type="tel"
+                              placeholder="07123 456789"
+                              value={guestInfo.phone}
+                              onChange={(e) => {
+                                setGuestInfo({ ...guestInfo, phone: e.target.value })
+                                setValidationErrors({ ...validationErrors, phone: '' })
+                              }}
+                              className={validationErrors.phone ? 'border-destructive' : ''}
+                            />
+                            {validationErrors.phone && (
+                              <p className="text-xs text-destructive flex items-center gap-1">
+                                <Warning size={12} />
+                                {validationErrors.phone}
+                              </p>
+                            )}
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="guest-email">
+                              Email (optional)
+                            </Label>
+                            <Input
+                              id="guest-email"
+                              type="email"
+                              placeholder="john@example.com"
+                              value={guestInfo.email}
+                              onChange={(e) => {
+                                setGuestInfo({ ...guestInfo, email: e.target.value })
+                                setValidationErrors({ ...validationErrors, email: '' })
+                              }}
+                              className={validationErrors.email ? 'border-destructive' : ''}
+                            />
+                            {validationErrors.email && (
+                              <p className="text-xs text-destructive flex items-center gap-1">
+                                <Warning size={12} />
+                                {validationErrors.email}
+                              </p>
+                            )}
+                          </div>
+                          <Alert className="py-2">
+                            <AlertDescription className="text-xs">
+                              We'll call you if there are any issues with your order or if you don't arrive within the pickup window.
+                            </AlertDescription>
+                          </Alert>
                         </div>
                       </div>
                     )}
@@ -791,9 +1242,11 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                     </RadioGroup>
 
                     {paymentMethod === 'new-card' && (
-                      <div className="space-y-4 p-6 border rounded-lg bg-card">
+                      <div className="space-y-4 p-6 border-2 rounded-lg bg-card">
                         <div className="space-y-2">
-                          <Label htmlFor="card-number">Card Number</Label>
+                          <Label htmlFor="card-number">
+                            Card Number <span className="text-destructive">*</span>
+                          </Label>
                           <Input
                             id="card-number"
                             placeholder="1234 5678 9012 3456"
@@ -802,23 +1255,44 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                               const value = e.target.value.replace(/\s/g, '').replace(/\D/g, '')
                               const formatted = value.match(/.{1,4}/g)?.join(' ') || value
                               setCardDetails({ ...cardDetails, number: formatted })
+                              setValidationErrors({ ...validationErrors, cardNumber: '' })
                             }}
                             maxLength={19}
-                            className="font-mono"
+                            className={`font-mono ${validationErrors.cardNumber ? 'border-destructive' : ''}`}
                           />
+                          {validationErrors.cardNumber && (
+                            <p className="text-xs text-destructive flex items-center gap-1">
+                              <Warning size={12} />
+                              {validationErrors.cardNumber}
+                            </p>
+                          )}
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="card-name">Cardholder Name</Label>
+                          <Label htmlFor="card-name">
+                            Cardholder Name <span className="text-destructive">*</span>
+                          </Label>
                           <Input
                             id="card-name"
                             placeholder="JOHN SMITH"
                             value={cardDetails.name}
-                            onChange={(e) => setCardDetails({ ...cardDetails, name: e.target.value.toUpperCase() })}
+                            onChange={(e) => {
+                              setCardDetails({ ...cardDetails, name: e.target.value.toUpperCase() })
+                              setValidationErrors({ ...validationErrors, cardName: '' })
+                            }}
+                            className={validationErrors.cardName ? 'border-destructive' : ''}
                           />
+                          {validationErrors.cardName && (
+                            <p className="text-xs text-destructive flex items-center gap-1">
+                              <Warning size={12} />
+                              {validationErrors.cardName}
+                            </p>
+                          )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="card-expiry">Expiry Date</Label>
+                            <Label htmlFor="card-expiry">
+                              Expiry Date <span className="text-destructive">*</span>
+                            </Label>
                             <Input
                               id="card-expiry"
                               placeholder="MM/YY"
@@ -829,13 +1303,22 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                                   value = value.slice(0, 2) + '/' + value.slice(2, 4)
                                 }
                                 setCardDetails({ ...cardDetails, expiry: value })
+                                setValidationErrors({ ...validationErrors, cardExpiry: '' })
                               }}
                               maxLength={5}
-                              className="font-mono"
+                              className={`font-mono ${validationErrors.cardExpiry ? 'border-destructive' : ''}`}
                             />
+                            {validationErrors.cardExpiry && (
+                              <p className="text-xs text-destructive flex items-center gap-1">
+                                <Warning size={12} />
+                                {validationErrors.cardExpiry}
+                              </p>
+                            )}
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="card-cvv">CVV</Label>
+                            <Label htmlFor="card-cvv">
+                              CVV <span className="text-destructive">*</span>
+                            </Label>
                             <Input
                               id="card-cvv"
                               placeholder="123"
@@ -844,15 +1327,23 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                               onChange={(e) => {
                                 const value = e.target.value.replace(/\D/g, '')
                                 setCardDetails({ ...cardDetails, cvv: value })
+                                setValidationErrors({ ...validationErrors, cardCVV: '' })
                               }}
                               maxLength={3}
-                              className="font-mono"
+                              className={`font-mono ${validationErrors.cardCVV ? 'border-destructive' : ''}`}
                             />
+                            {validationErrors.cardCVV && (
+                              <p className="text-xs text-destructive flex items-center gap-1">
+                                <Warning size={12} />
+                                {validationErrors.cardCVV}
+                              </p>
+                            )}
                           </div>
                         </div>
                         <Alert className="bg-muted/50">
-                          <AlertDescription className="text-sm">
-                            <strong>Demo Mode:</strong> This is a demonstration. No real payment will be processed.
+                          <AlertDescription className="text-sm flex items-center gap-2">
+                            <Info size={16} className="flex-shrink-0" />
+                            <span><strong>Demo Mode:</strong> This is a demonstration. No real payment will be processed.</span>
                           </AlertDescription>
                         </Alert>
                       </div>
@@ -860,99 +1351,13 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   </CardContent>
                 </Card>
 
-                <Card className="border-primary/30">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Info size={20} />
-                      Click & Collect Terms
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-3 text-sm">
-                      <div className="space-y-2">
-                        <h4 className="font-semibold text-foreground">Collection Requirements:</h4>
-                        <ul className="space-y-1 text-muted-foreground ml-4">
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>You must collect your order within your selected 30-minute time slot</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>Valid photo ID is <strong className="text-foreground">required</strong> for all orders containing age-restricted items (alcohol, cigarettes, vapes)</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>Accepted ID: UK driving licence, passport, or PASS-accredited ID card</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>Please bring your order number for quick collection</span>
-                          </li>
-                        </ul>
-                      </div>
-
-                      <Separator />
-
-                      <div className="space-y-2">
-                        <h4 className="font-semibold text-foreground">Late Collection Policy:</h4>
-                        <ul className="space-y-1 text-muted-foreground ml-4">
-                          <li className="flex gap-2">
-                            <span className="text-warning">•</span>
-                            <span>If you don't arrive within 1 hour of your collection time, we will call you to confirm</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-warning">•</span>
-                            <span>Orders not collected within 2 hours will incur a <strong className="text-foreground">£1.00 storage fee</strong></span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-destructive">•</span>
-                            <span>Orders not collected by store closing (10:00 PM) will be cancelled with a <strong className="text-foreground">£2.50 restocking fee</strong> deducted from your refund</span>
-                          </li>
-                        </ul>
-                      </div>
-
-                      <Separator />
-
-                      <div className="space-y-2">
-                        <h4 className="font-semibold text-foreground">Important Notes:</h4>
-                        <ul className="space-y-1 text-muted-foreground ml-4">
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>We reserve the right to refuse age-restricted sales if adequate ID is not provided</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>Chilled and frozen items must be collected within the designated time slot to ensure quality</span>
-                          </li>
-                          <li className="flex gap-2">
-                            <span className="text-primary">•</span>
-                            <span>If an item is unavailable, we'll contact you for a suitable substitution or refund</span>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
-                      <Checkbox 
-                        id="terms" 
-                        checked={agreedToTerms}
-                        onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
-                      />
-                      <Label 
-                        htmlFor="terms" 
-                        className="text-sm font-normal cursor-pointer leading-relaxed"
-                      >
-                        I have read and agree to the Click & Collect terms and conditions, including ID requirements for age-restricted items and late collection fees
-                      </Label>
-                    </div>
-                  </CardContent>
-                </Card>
-
                 <div className="flex gap-4">
-                  <Button variant="outline" onClick={() => setStep('collection')}>
+                  <Button variant="outline" onClick={() => setStep('review')} className="w-32">
+                    <CaretLeft size={16} className="mr-2" />
                     Back
                   </Button>
-                  <Button onClick={handleProcessPayment} className="flex-1" size="lg" disabled={!agreedToTerms}>
+                  <Button onClick={handleProcessPayment} className="flex-1" size="lg">
+                    <CreditCard size={20} className="mr-2" />
                     Complete Order - {formatCurrency(cart.total)}
                   </Button>
                 </div>
