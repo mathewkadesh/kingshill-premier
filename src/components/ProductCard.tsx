@@ -1,4 +1,5 @@
-import { Plus, Warning, Sparkle } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { Plus, Warning, Sparkle, Check, ShoppingCart } from '@phosphor-icons/react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -15,14 +16,31 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart()
   const [tags] = useKV<ProductTag[]>('product-tags', [])
+  const [isAdding, setIsAdding] = useState(false)
+  const [justAdded, setJustAdded] = useState(false)
 
   const handleAddToCart = () => {
     if (product.stock <= 0) {
       toast.error('This item is out of stock')
       return
     }
-    addItem(product, 1)
-    toast.success(`${product.name} added to basket`)
+    
+    setIsAdding(true)
+    
+    setTimeout(() => {
+      addItem(product, 1)
+      setIsAdding(false)
+      setJustAdded(true)
+      
+      toast.success(
+        <div className="flex items-center gap-2">
+          <ShoppingCart size={18} weight="fill" />
+          <span><strong>{product.name}</strong> added to basket</span>
+        </div>
+      )
+      
+      setTimeout(() => setJustAdded(false), 2000)
+    }, 150)
   }
 
   const productTags = (tags || []).filter(tag => product.tags?.includes(tag.id))
@@ -95,12 +113,21 @@ export function ProductCard({ product }: ProductCardProps) {
         
         <Button 
           onClick={handleAddToCart}
-          disabled={product.stock <= 0}
+          disabled={product.stock <= 0 || isAdding}
           size="sm"
-          className="w-full h-10 font-bold rounded-xl text-sm hover:shadow-lg transition-shadow"
+          className="w-full h-10 font-bold rounded-xl text-sm hover:shadow-lg transition-all relative overflow-hidden group"
         >
-          <Plus size={18} weight="bold" className="mr-1.5" />
-          Add to Bag
+          {justAdded ? (
+            <>
+              <Check size={18} weight="bold" className="mr-1.5 animate-in zoom-in duration-200" />
+              Added!
+            </>
+          ) : (
+            <>
+              <Plus size={18} weight="bold" className="mr-1.5 transition-transform group-hover:scale-110" />
+              Add to Bag
+            </>
+          )}
         </Button>
       </CardContent>
     </Card>

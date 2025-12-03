@@ -35,6 +35,7 @@ import { AdminCampaignStats } from '@/components/admin/AdminCampaignStats'
 import { CampaignMonitor } from '@/components/admin/CampaignMonitor'
 import { CustomerDashboard } from '@/components/CustomerDashboard'
 import { NotificationPreferences } from '@/components/NotificationPreferences'
+import { MobileCartButton } from '@/components/MobileCartButton'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck } from '@phosphor-icons/react'
 import { SeasonalTheme, ThemeColors } from '@/lib/types'
@@ -189,6 +190,8 @@ function App() {
               Admin Access
             </Button>
           </div>
+
+          <MobileCartButton onCartClick={() => setCartSheetOpen(true)} />
 
           <CartSheet
             open={cartSheetOpen}

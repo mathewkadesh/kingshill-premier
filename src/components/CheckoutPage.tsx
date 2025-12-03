@@ -964,12 +964,17 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
             <Card className="sticky top-20">
               <CardHeader>
                 <CardTitle>Order Summary</CardTitle>
+                <CardDescription className="text-xs">
+                  All prices include VAT • No hidden fees
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   {items.map((item) => (
-                    <div key={item.product.id} className="flex justify-between text-sm">
-                      <span className="flex-1">{item.product.name} x{item.quantity}</span>
+                    <div key={item.product.id} className="flex justify-between text-sm group">
+                      <span className="flex-1 text-muted-foreground group-hover:text-foreground transition-colors">
+                        {item.product.name} <span className="font-semibold">×{item.quantity}</span>
+                      </span>
                       <span className="font-medium">{formatCurrency(item.product.price * item.quantity)}</span>
                     </div>
                   ))}
@@ -979,16 +984,16 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                   <>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <span>Subtotal</span>
-                        <span>{formatCurrency(cart.subtotal)}</span>
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span className="font-medium">{formatCurrency(cart.subtotal)}</span>
                       </div>
                       {cart.discounts.map((discount) => (
-                        <div key={discount.id} className="flex justify-between text-sm text-success">
-                          <span className="flex items-center gap-1">
-                            <Tag size={14} />
-                            {discount.name}
+                        <div key={discount.id} className="flex justify-between text-sm">
+                          <span className="flex items-center gap-1.5 text-success">
+                            <Tag size={14} weight="fill" />
+                            <span className="font-medium">{discount.name}</span>
                           </span>
-                          <span>-{formatCurrency(discount.discountAmount)}</span>
+                          <span className="font-semibold text-success">-{formatCurrency(discount.discountAmount)}</span>
                         </div>
                       ))}
                     </div>
@@ -997,9 +1002,11 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                       <span>Total</span>
                       <span className="text-primary">{formatCurrency(cart.total)}</span>
                     </div>
-                    <p className="text-xs text-success font-medium">
-                      You're saving {formatCurrency(cart.discounts.reduce((sum, d) => sum + d.discountAmount, 0))}!
-                    </p>
+                    <div className="bg-success/10 border border-success/30 px-3 py-2 rounded-md">
+                      <p className="text-xs font-bold text-success">
+                        💰 You're saving {formatCurrency(cart.discounts.reduce((sum, d) => sum + d.discountAmount, 0))}!
+                      </p>
+                    </div>
                   </>
                 ) : (
                   <div className="flex justify-between text-lg font-bold">
@@ -1007,9 +1014,11 @@ export function CheckoutPage({ onComplete, onBack }: CheckoutPageProps) {
                     <span className="text-primary">{formatCurrency(cart.total)}</span>
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  VAT included in prices
-                </p>
+                <div className="bg-muted/50 px-3 py-2 rounded-md">
+                  <p className="text-xs text-muted-foreground">
+                    ✓ VAT included • ✓ No service fees • ✓ No hidden charges
+                  </p>
+                </div>
 
                 {selectedTime && (
                   <>

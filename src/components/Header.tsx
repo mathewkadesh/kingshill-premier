@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { ShoppingCart, User, SignOut, Storefront, Package, ChartLine, Tag } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -31,6 +32,16 @@ interface HeaderProps {
 export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClick, onHomeClick, onShopClick, onPromotionsClick, onAboutClick, onContactClick, onDashboardClick, onSearch, searchQuery }: HeaderProps) {
   const { itemCount } = useCart()
   const { user, logout, isAuthenticated } = useAuth()
+  const [prevItemCount, setPrevItemCount] = useState(itemCount)
+  const [isPulsing, setIsPulsing] = useState(false)
+
+  useEffect(() => {
+    if (itemCount > prevItemCount) {
+      setIsPulsing(true)
+      setTimeout(() => setIsPulsing(false), 600)
+    }
+    setPrevItemCount(itemCount)
+  }, [itemCount])
 
   return (
     <header className="sticky top-0 z-50 w-full bg-card border-b border-border shadow-sm">
@@ -109,13 +120,19 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
             <Button
               variant="ghost"
               size="icon"
-              className="relative hover:bg-muted rounded-xl h-10 w-10 md:h-11 md:w-11"
+              className={`relative hover:bg-muted rounded-xl h-10 w-10 md:h-11 md:w-11 transition-all ${isPulsing ? 'animate-pulse' : ''}`}
               onClick={onCartClick}
             >
-              <ShoppingCart size={20} weight="bold" className="md:w-6 md:h-6" />
+              <ShoppingCart 
+                size={20} 
+                weight="bold" 
+                className={`md:w-6 md:h-6 transition-all ${isPulsing ? 'scale-110' : ''}`}
+              />
               {itemCount > 0 && (
                 <Badge 
-                  className="absolute -right-1 -top-1 h-5 min-w-5 flex items-center justify-center px-1 bg-primary text-primary-foreground rounded-full text-xs font-bold"
+                  className={`absolute -right-1 -top-1 h-5 min-w-5 flex items-center justify-center px-1 bg-primary text-primary-foreground rounded-full text-xs font-bold transition-all ${
+                    isPulsing ? 'animate-in zoom-in-50 duration-300' : ''
+                  }`}
                 >
                   {itemCount}
                 </Badge>
