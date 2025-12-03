@@ -170,58 +170,71 @@ export function HomePage({ onShopNowClick }: HomePageProps) {
         </div>
       </section>
 
-      <section className="py-12 bg-background">
-        <div className="container mx-auto px-4 md:px-6 lg:px-8">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">Simple Click & Collect</h2>
-              <p className="text-muted-foreground text-lg">Fresh groceries ready when you need them</p>
+      <section className="py-16 bg-gradient-to-br from-primary/5 via-background to-background relative overflow-hidden">
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-20 right-20 w-72 h-72 bg-primary/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 left-20 w-96 h-96 bg-accent/20 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="container mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-5xl font-bold mb-4">How It Works</h2>
+              <p className="text-muted-foreground text-lg md:text-xl">Three simple steps to fresh groceries</p>
             </div>
             
-            <div className="grid md:grid-cols-4 gap-6">
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-3xl">🛒</span>
+            <div className="grid md:grid-cols-3 gap-8 md:gap-6">
+              <div className="text-center group">
+                <div className="relative mb-6">
+                  <div className="w-24 h-24 bg-primary rounded-3xl flex items-center justify-center mx-auto shadow-xl group-hover:scale-110 transition-transform duration-300">
+                    <span className="text-5xl">🛒</span>
+                  </div>
+                  <div className="absolute -top-2 -right-2 w-12 h-12 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold text-xl shadow-lg">
+                    1
+                  </div>
                 </div>
-                <h3 className="font-semibold text-lg mb-2">1. Shop Online</h3>
-                <p className="text-sm text-muted-foreground">Browse our wide selection of fresh groceries and add items to your cart</p>
+                <h3 className="font-bold text-xl md:text-2xl mb-3">Choose Items</h3>
+                <p className="text-muted-foreground text-base leading-relaxed">Browse fresh groceries and add your favorites to the cart</p>
               </div>
 
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-3xl">📅</span>
+              <div className="text-center group relative">
+                <div className="hidden md:block absolute top-12 -left-8 w-16 h-1 bg-gradient-to-r from-primary to-accent"></div>
+                <div className="relative mb-6">
+                  <div className="w-24 h-24 bg-accent rounded-3xl flex items-center justify-center mx-auto shadow-xl group-hover:scale-110 transition-transform duration-300">
+                    <span className="text-5xl">⏰</span>
+                  </div>
+                  <div className="absolute -top-2 -right-2 w-12 h-12 bg-accent text-accent-foreground rounded-full flex items-center justify-center font-bold text-xl shadow-lg">
+                    2
+                  </div>
                 </div>
-                <h3 className="font-semibold text-lg mb-2">2. Pick Time</h3>
-                <p className="text-sm text-muted-foreground">Select your preferred collection date and time slot at checkout</p>
+                <h3 className="font-bold text-xl md:text-2xl mb-3">Pick Time</h3>
+                <p className="text-muted-foreground text-base leading-relaxed">Select your preferred collection time at checkout</p>
               </div>
 
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-3xl">💳</span>
+              <div className="text-center group relative">
+                <div className="hidden md:block absolute top-12 -left-8 w-16 h-1 bg-gradient-to-r from-accent to-success"></div>
+                <div className="relative mb-6">
+                  <div className="w-24 h-24 bg-success rounded-3xl flex items-center justify-center mx-auto shadow-xl group-hover:scale-110 transition-transform duration-300">
+                    <span className="text-5xl">📍</span>
+                  </div>
+                  <div className="absolute -top-2 -right-2 w-12 h-12 bg-success text-success-foreground rounded-full flex items-center justify-center font-bold text-xl shadow-lg">
+                    3
+                  </div>
                 </div>
-                <h3 className="font-semibold text-lg mb-2">3. Pay Secure</h3>
-                <p className="text-sm text-muted-foreground">Complete your payment online with our secure checkout system</p>
-              </div>
-
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-3xl">✅</span>
-                </div>
-                <h3 className="font-semibold text-lg mb-2">4. Collect</h3>
-                <p className="text-sm text-muted-foreground">Pick up your order at your chosen time - we'll have it ready!</p>
+                <h3 className="font-bold text-xl md:text-2xl mb-3">Collect at Kings Hill</h3>
+                <p className="text-muted-foreground text-base leading-relaxed">Pick up your order fresh and ready at our Kings Hill location</p>
               </div>
             </div>
 
-            <div className="mt-10 p-6 bg-muted/50 rounded-2xl border border-border">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div>
-                  <h3 className="font-semibold text-lg mb-1">Questions about our service?</h3>
-                  <p className="text-sm text-muted-foreground">Contact us for more information or visit our FAQ section</p>
-                </div>
-                <Button size="lg" variant="outline" className="rounded-xl font-semibold">
-                  Get Help
-                </Button>
-              </div>
+            <div className="mt-12 text-center">
+              <Button 
+                size="lg" 
+                className="rounded-2xl font-semibold text-lg px-10 py-6 h-auto shadow-2xl hover:shadow-xl transition-all"
+                onClick={onShopNowClick}
+              >
+                Start Shopping Now
+                <ArrowRight size={24} className="ml-2" weight="bold" />
+              </Button>
             </div>
           </div>
         </div>
