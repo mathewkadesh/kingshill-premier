@@ -36,27 +36,27 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
     <header className="sticky top-0 z-50 w-full bg-card border-b border-border shadow-sm">
       <div className="bg-primary text-primary-foreground">
         <div className="container mx-auto px-4 md:px-6 lg:px-8">
-          <div className="flex h-10 items-center justify-between text-xs md:text-sm">
-            <span>Welcome to Kingshill Premier - Your Local Click & Collect Store</span>
-            <div className="flex items-center gap-4">
-              <button onClick={onAboutClick} className="hover:underline hidden md:inline">About Us</button>
-              <button onClick={onContactClick} className="hover:underline hidden md:inline">Contact</button>
+          <div className="flex h-9 md:h-10 items-center justify-between text-xs md:text-sm overflow-hidden">
+            <span className="truncate">Welcome to Kingshill Premier - Your Local Click & Collect Store</span>
+            <div className="flex items-center gap-3 md:gap-4 flex-shrink-0">
+              <button onClick={onAboutClick} className="hover:underline hidden md:inline whitespace-nowrap">About Us</button>
+              <button onClick={onContactClick} className="hover:underline hidden md:inline whitespace-nowrap">Contact</button>
             </div>
           </div>
         </div>
       </div>
       
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between gap-4">
+        <div className="flex h-16 md:h-20 items-center justify-between gap-2 md:gap-4">
           <button 
             onClick={onHomeClick}
             className="flex items-center gap-2 md:gap-3 hover:opacity-80 transition-opacity flex-shrink-0"
           >
             <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-primary flex items-center justify-center shadow-md">
-              <Storefront size={24} weight="bold" className="text-primary-foreground" />
+              <Storefront size={20} weight="bold" className="text-primary-foreground md:w-6 md:h-6" />
             </div>
             <div className="flex flex-col items-start">
-              <h1 className="text-base md:text-xl font-bold leading-tight text-primary">Kingshill Mart</h1>
+              <h1 className="text-sm md:text-base lg:text-xl font-bold leading-tight text-primary">Kingshill Mart</h1>
               <span className="text-xs text-muted-foreground hidden sm:block">Click & Collect</span>
             </div>
           </button>
@@ -76,43 +76,43 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 flex-shrink-0">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6 flex-shrink-0">
             <button 
               onClick={onHomeClick}
-              className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+              className="text-xs lg:text-sm font-medium text-foreground hover:text-primary transition-colors whitespace-nowrap"
             >
               Home
             </button>
             <button 
               onClick={onShopClick}
-              className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+              className="text-xs lg:text-sm font-medium text-foreground hover:text-primary transition-colors whitespace-nowrap"
             >
               Shop
             </button>
             <button 
               onClick={onPromotionsClick}
-              className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+              className="text-xs lg:text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1 lg:gap-1.5 whitespace-nowrap"
             >
-              <Tag size={18} weight="fill" />
+              <Tag size={16} weight="fill" className="lg:w-[18px] lg:h-[18px]" />
               Promotions
             </button>
             <button 
               onClick={onOrdersClick}
-              className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1.5"
+              className="text-xs lg:text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1 lg:gap-1.5 whitespace-nowrap"
             >
-              <Package size={18} weight="bold" />
+              <Package size={16} weight="bold" className="lg:w-[18px] lg:h-[18px]" />
               Order Status
             </button>
           </nav>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
             <Button
               variant="ghost"
               size="icon"
-              className="relative hover:bg-muted rounded-xl"
+              className="relative hover:bg-muted rounded-xl h-10 w-10 md:h-11 md:w-11"
               onClick={onCartClick}
             >
-              <ShoppingCart size={24} weight="bold" />
+              <ShoppingCart size={20} weight="bold" className="md:w-6 md:h-6" />
               {itemCount > 0 && (
                 <Badge 
                   className="absolute -right-1 -top-1 h-5 min-w-5 flex items-center justify-center px-1 bg-primary text-primary-foreground rounded-full text-xs font-bold"
@@ -128,15 +128,15 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
                   <Button 
                     variant="ghost" 
                     size="icon"
-                    className="hover:bg-muted rounded-xl"
+                    className="hover:bg-muted rounded-xl h-10 w-10 md:h-11 md:w-11"
                   >
-                    <User size={24} weight="bold" />
+                    <User size={20} weight="bold" className="md:w-6 md:h-6" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <div className="px-2 py-1.5">
-                    <p className="text-sm font-medium">{user?.name}</p>
-                    <p className="text-xs text-muted-foreground">{user?.email}</p>
+                    <p className="text-sm font-medium truncate">{user?.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                   </div>
                   <DropdownMenuSeparator />
                   {onDashboardClick && (
@@ -160,7 +160,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
               <Button 
                 onClick={onAuthClick} 
                 size="sm"
-                className="font-semibold rounded-xl hidden sm:flex"
+                className="font-semibold rounded-xl hidden sm:flex h-10 px-4"
               >
                 Account
               </Button>
@@ -170,7 +170,7 @@ export function Header({ onCartClick, onAuthClick, onOrdersClick, onMyOrdersClic
       </div>
       
       <div className="lg:hidden border-t border-border">
-        <div className="container mx-auto px-4 py-3">
+        <div className="container mx-auto px-4 py-2.5 md:py-3">
           <div className="relative w-full">
             <MagnifyingGlass 
               size={18} 
